@@ -118,7 +118,9 @@
     .two-col .field { min-width: 0; }
     .check-group { margin: 1px 0 20px; }
     .multi-picker-trigger { width: 100%; min-height: 46px; padding: 11px 42px 11px 13px; border: 0; border-radius: 5px; color: #64717a; background: var(--control-bg); text-align: left; position: relative; overflow-wrap: anywhere; font-size: 16px; }
-    .multi-picker-trigger::after { content: "›"; position: absolute; right: 17px; top: 8px; transform: rotate(90deg); color: #8b9399; font-size: 27px; }
+    .multi-picker-trigger::after { content: ""; position: absolute; right: 17px; top: 50%; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; color: #7b8b99; transform: translateY(-70%) rotate(45deg); transition: transform .16s ease, color .16s ease; pointer-events: none; }
+    .multi-picker-trigger[aria-expanded="true"]::after { color: var(--wx-blue-dark); transform: translateY(-25%) rotate(225deg); }
+    .multi-picker-trigger:focus-visible { outline: 2px solid #aad9fc; outline-offset: 2px; }
     .multi-picker-trigger.has-value { color: #3c454d; }
     .picker-source { display: none; }
     .is-dropdown { position: relative; }
@@ -128,8 +130,10 @@
     .is-dropdown .picker-source label { position: relative; display: flex; align-items: center; min-height: 44px; margin: 0; padding: 10px 38px 10px 13px; color: #46515a; font-size: 15px; font-weight: 400; line-height: 24px; cursor: pointer; }
     .is-dropdown .picker-source label[hidden] { display: none; }
     .is-dropdown .picker-source label:has(input:checked) { color: var(--wx-blue-dark); background: #edf7ff; }
-    .is-dropdown .picker-source label:has(input:checked)::after { content: "✓"; position: absolute; right: 15px; font-weight: 700; }
-    .is-dropdown .picker-source label:focus-within { outline: 2px solid #85baf0; outline-offset: -2px; }
+    .is-dropdown .picker-source label:has(input:checked)::after { content: ""; position: absolute; right: 18px; top: 50%; width: 6px; height: 11px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-65%) rotate(45deg); pointer-events: none; }
+    .is-dropdown .picker-source label:has(input:focus-visible) { outline: 2px solid #85baf0; outline-offset: -2px; }
+    .picker-error { margin-top: 6px; color: #d24d58; font-size: 13px; line-height: 20px; }
+    .picker-error[hidden] { display: none; }
     .is-dropdown .picker-source input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
     .contact-rows { display: grid; gap: 12px; }
     .contact-row { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
@@ -410,12 +414,33 @@
         return [...group.querySelectorAll('.picker-source input[type="checkbox"]:checked')].filter(input => !input.disabled).map(input => input.value);
       }
       function selectedPartnerTypes() { return selectedValues(typePicker); }
+      function roleValidationMessage(types, roles) {
+        const customer = types.includes('客户'); const supplier = types.includes('供应商');
+        const hasCustomer = roles.includes('客户'); const hasSupplier = roles.some(value => value !== '客户');
+        if (customer && supplier && (!hasCustomer || !hasSupplier)) return '客户＋供应商申请须选择“客户”和至少一个非客户角色';
+        if (customer && !hasCustomer) return '客户申请须选择“客户”角色';
+        if (supplier && !hasSupplier) return '供应商申请须至少选择一个非客户角色';
+        return '';
+      }
+      function pickerValidationMessage(group) {
+        const values = selectedValues(group);
+        if (group.dataset.pickerGroup === 'partner-role') return roleValidationMessage(selectedPartnerTypes(), values);
+        if (group.dataset.pickerGroup.startsWith('contact-role-')) return values.length ? '' : '请至少选择一个联系人角色';
+        return values.length ? '' : '请选择相关业务类型';
+      }
+      function setPickerError(group, message) {
+        const trigger = group.querySelector('.multi-picker-trigger');
+        let error = group.querySelector('.picker-error');
+        if (!error) { error = document.createElement('div'); error.id = trigger.id + '-error'; error.className = 'picker-error'; error.setAttribute('role', 'alert'); group.append(error); }
+        error.textContent = message; error.hidden = !message;
+        trigger.classList.toggle('invalid-field', !!message); trigger.setAttribute('aria-invalid', String(!!message)); trigger.setAttribute('aria-describedby', error.id);
+      }
       function updatePickerTrigger(group) {
         const selected = selectedValues(group);
         const trigger = group.querySelector('.multi-picker-trigger');
         trigger.textContent = selected.length ? selected.join('、') : trigger.dataset.placeholder;
         trigger.classList.toggle('has-value', selected.length > 0);
-        if (selected.length) trigger.classList.remove('invalid-field');
+        if (group.dataset.validationChecked) setPickerError(group, pickerValidationMessage(group));
       }
       function setRequired(input, required) {
         input.required = required;
@@ -494,7 +519,7 @@
         row.innerHTML = [
           '<div class="contact-row-header"><span class="contact-number"></span><div class="contact-actions"><button type="button" class="add">新增</button><button type="button" class="remove">删除</button></div></div>',
           '<div class="field"><label for="contact-name-' + id + '">联系人</label><input id="contact-name-' + id + '" name="contactName" placeholder="请输入联系人" /></div>',
-          '<div class="field is-dropdown" data-picker-group="contact-role-' + id + '"><div class="group-label" id="contact-role-label-' + id + '">角色</div><button type="button" class="multi-picker-trigger" id="contact-role-trigger-' + id + '" aria-labelledby="contact-role-label-' + id + ' contact-role-trigger-' + id + '" data-placeholder="请选择角色" aria-haspopup="true" aria-expanded="false">请选择角色</button><div class="picker-source" role="group" aria-label="联系人角色"></div></div>',
+          '<div class="field is-dropdown" data-required-group data-picker-group="contact-role-' + id + '"><div class="group-label required" id="contact-role-label-' + id + '">角色</div><button type="button" class="multi-picker-trigger" id="contact-role-trigger-' + id + '" aria-labelledby="contact-role-label-' + id + ' contact-role-trigger-' + id + '" data-placeholder="请选择角色" aria-haspopup="true" aria-expanded="false">请选择角色</button><div class="picker-source" role="group" aria-label="联系人角色"></div></div>',
           '<div class="field"><label for="contact-phone-' + id + '">联系电话</label><input id="contact-phone-' + id + '" name="contactPhone" type="tel" placeholder="请输入联系电话" /></div>',
           '<div class="field"><label for="contact-email-' + id + '">联系邮箱</label><input id="contact-email-' + id + '" name="contactEmail" type="email" placeholder="请输入联系邮箱" /></div>'
         ].join('');
@@ -560,23 +585,19 @@
         closePicker();
       }
       function validate() {
-        let firstInvalid = null;
+        let firstInvalid = null; let firstMessage = '';
         form.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(input => {
           const invalid = !input.disabled && ((input.required && !input.value.trim()) || !input.validity.valid);
-          input.classList.toggle('invalid-field', invalid);
-          if (invalid && !firstInvalid) firstInvalid = input;
+          input.classList.toggle('invalid-field', invalid); input.setAttribute('aria-invalid', String(invalid));
+          if (invalid && !firstInvalid) { firstInvalid = input; firstMessage = '请补充必填信息并检查填写格式'; }
         });
         form.querySelectorAll('[data-required-group]').forEach(group => {
-          const invalid = !selectedValues(group).length;
-          const trigger = group.querySelector('.multi-picker-trigger');
-          trigger.classList.toggle('invalid-field', invalid);
-          if (invalid && !firstInvalid) firstInvalid = trigger;
+          const message = pickerValidationMessage(group); group.dataset.validationChecked = 'true'; setPickerError(group, message);
+          if (message && !firstInvalid) { firstInvalid = group.querySelector('.multi-picker-trigger'); firstMessage = message; }
         });
         if (firstInvalid) {
-          showToast('请补充必填信息并检查填写格式');
-          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          firstInvalid.focus({ preventScroll: true });
-          return false;
+          showToast(firstMessage);
+          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' }); firstInvalid.focus({ preventScroll: true }); return false;
         }
         return true;
       }
@@ -641,6 +662,7 @@
       document.getElementById('success-confirm').addEventListener('click', closeSuccess);
       form.addEventListener('submit', event => {
         event.preventDefault();
+        closeDropdowns();
         if (!validate()) return;
         successDialog.classList.add('open');
         successDialog.setAttribute('aria-hidden', 'false');
