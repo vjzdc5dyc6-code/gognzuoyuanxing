@@ -121,6 +121,16 @@
     .multi-picker-trigger::after { content: "›"; position: absolute; right: 17px; top: 8px; transform: rotate(90deg); color: #8b9399; font-size: 27px; }
     .multi-picker-trigger.has-value { color: #3c454d; }
     .picker-source { display: none; }
+    .is-dropdown { position: relative; }
+    .is-dropdown.open { z-index: 25; }
+    .is-dropdown.open .picker-source { display: block; position: absolute; z-index: 26; top: calc(100% + 4px); left: 0; width: 100%; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 6px 18px rgba(24,53,75,.16); }
+    .is-dropdown.opens-up .picker-source { top: auto; bottom: calc(100% - 28px); }
+    .is-dropdown .picker-source label { position: relative; display: flex; align-items: center; min-height: 44px; margin: 0; padding: 10px 38px 10px 13px; color: #46515a; font-size: 15px; font-weight: 400; line-height: 24px; cursor: pointer; }
+    .is-dropdown .picker-source label[hidden] { display: none; }
+    .is-dropdown .picker-source label:has(input:checked) { color: var(--wx-blue-dark); background: #edf7ff; }
+    .is-dropdown .picker-source label:has(input:checked)::after { content: "✓"; position: absolute; right: 15px; font-weight: 700; }
+    .is-dropdown .picker-source label:focus-within { outline: 2px solid #85baf0; outline-offset: -2px; }
+    .is-dropdown .picker-source input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
     .contact-rows { display: grid; gap: 12px; }
     .contact-row { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
     .contact-row-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -221,8 +231,8 @@
         <div class="field customer-only"><label for="credit-limit">额度</label><input id="credit-limit" name="creditLimit" type="number" min="0" value="0" /></div>
         <div class="field"><label class="required" for="contract-status">签订合同</label><div class="select-wrap"><select id="contract-status" name="contractStatus" required><option value="未签订" selected>未签订</option><option value="已签订">已签订</option></select></div></div>
         <div class="field" id="contract-date-field"><label class="required" for="contract-deadline">最迟签订合同日期</label><input id="contract-deadline" name="contractDeadline" type="date" required /></div>
-        <div class="check-group" data-picker-group="partner-role">
-          <div class="group-label" id="partner-role-label">角色</div>
+        <div class="check-group" data-picker-group="partner-role" data-required-group>
+          <div class="group-label required" id="partner-role-label">角色</div>
           <button type="button" id="partner-role-trigger" class="multi-picker-trigger" data-placeholder="请选择角色" aria-labelledby="partner-role-label partner-role-trigger" aria-haspopup="dialog" aria-expanded="false">客户</button>
           <div class="picker-source"><label id="customer-role-option"><input type="checkbox" name="partnerRole" value="客户" checked />客户</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="订舱代理/换单代理" disabled />订舱代理/换单代理</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="船代" disabled />船代</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="目的港代理" disabled />目的港代理</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="指定货代" disabled />指定货代</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="本地代理" disabled />本地代理</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="结算代理" disabled />结算代理</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="船公司" disabled />船公司</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="航空公司" disabled />航空公司</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="清关行" disabled />清关行</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="仓库" disabled />仓库</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="卡车公司" disabled />卡车公司</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="发货人" disabled />发货人</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="收货人" disabled />收货人</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="通知人" disabled />通知人</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="口岸代理" disabled />口岸代理</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="发运代理" disabled />发运代理</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="装货地公司" disabled />装货地公司</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="签单地公司" disabled />签单地公司</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="码头公司" disabled />码头公司</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="卸货港公司" disabled />卸货港公司</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="目的港公司" disabled />目的港公司</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="贸易商" disabled />贸易商</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="工厂/生产商" disabled />工厂/生产商</label><label class="supplier-role-option" hidden><input type="checkbox" name="partnerRole" value="其他" disabled />其他</label></div>
         </div>
@@ -321,8 +331,8 @@
           partnerRole: customer ? (supplier ? ['客户', '船代', '仓库'] : ['客户']) : ['船代', '仓库'],
           businessType: customer ? ['海运出口', '空运出口', '综合物流'] : ['海运出口', '空运出口'],
           contacts: [
-            { contactName: '陆清禾', contactPartnerType: [customer ? '客户' : '供应商'], contactPhone: '13800000001', contactEmail: 'lu.qinghe@example.com' },
-            { contactName: '苏星遥', contactPartnerType: [supplier ? '供应商' : '客户'], contactPhone: '13800000002', contactEmail: 'su.xingyao@example.com' }
+            { contactName: '陆清禾', contactRole: [customer ? '客户' : '船代'], contactPhone: '13800000001', contactEmail: 'lu.qinghe@example.com' },
+            { contactName: '苏星遥', contactRole: [supplier ? '仓库' : '客户'], contactPhone: '13800000002', contactEmail: 'su.xingyao@example.com' }
           ],
           services: customer ? [
             { '岗位类型': '销售', '业务类型': '海运出口', '用户': '周明轩', '是否默认': '是', '备注': '负责华东区域合作客户' },
@@ -381,7 +391,7 @@
           if (scope === 'unsigned' && data.contractStatus !== '未签订') return;
           basic += approvalRow(label, data[name]);
         });
-        const contacts = data.contacts.map((contact, index) => '<div class="approval-contact"><h3>联系人 ' + (index + 1) + '</h3>' + approvalRow('联系人', contact.contactName) + approvalRow('客商类型', contact.contactPartnerType) + approvalRow('联系电话', contact.contactPhone) + approvalRow('联系邮箱', contact.contactEmail) + '</div>').join('');
+        const contacts = data.contacts.map((contact, index) => '<div class="approval-contact"><h3>联系人 ' + (index + 1) + '</h3>' + approvalRow('联系人', contact.contactName) + approvalRow('角色', contact.contactRole) + approvalRow('联系电话', contact.contactPhone) + approvalRow('联系邮箱', contact.contactEmail) + '</div>').join('');
         let service = '';
         if (hasCustomer) service = approvalCard('服务客商人员', data.services.length ? data.services.map(record => '<div class="approval-contact">' + Object.entries(record).map(([label, value]) => approvalRow(label, value)).join('') + '</div>').join('') : ['岗位类型', '业务类型', '用户', '是否默认', '备注'].map(label => approvalRow(label, '')).join(''));
         const attachmentLabels = [...(hasCustomer ? ['信控额度自测表', '客户档案', '客户托书'] : []), ...(hasSupplier ? ['供应商档案'] : [])];
@@ -448,14 +458,27 @@
         comprehensive.hidden = !hasCustomer;
         comprehensive.querySelector('input').disabled = !hasCustomer;
         if (!hasCustomer) comprehensive.querySelector('input').checked = false;
-        contactList.querySelectorAll('.contact-row').forEach(row => {
-          refreshContactRequirements(row);
-          const picker = row.querySelector('[data-picker-group]');
-          picker.querySelectorAll('.picker-source input').forEach(input => { input.checked = values.includes(input.value); });
-          updatePickerTrigger(picker);
-        });
+        contactList.querySelectorAll('.contact-row').forEach(row => { refreshContactRequirements(row); refreshContactRoles(row); });
         refreshContractDate();
         form.querySelectorAll('[data-picker-group]').forEach(updatePickerTrigger);
+      }
+      function refreshContactRoles(row) {
+        const group = row.querySelector('[data-picker-group]'); const source = group.querySelector('.picker-source'); source.replaceChildren();
+        const main = form.querySelector('[data-picker-group="partner-role"]'); const defaults = selectedValues(main);
+        main.querySelectorAll('.picker-source label').forEach(label => {
+          const original = label.querySelector('input'); if (label.hidden || original.disabled) return;
+          const option = document.createElement('label'); const input = document.createElement('input'); input.type = 'checkbox'; input.name = 'contactRole'; input.value = original.value; input.checked = defaults.includes(original.value); option.append(input, document.createTextNode(original.value)); source.append(option);
+        });
+        updatePickerTrigger(group);
+      }
+      function closeDropdowns(except) {
+        form.querySelectorAll('.is-dropdown.open').forEach(group => { if (group !== except) { group.classList.remove('open', 'opens-up'); group.querySelector('.multi-picker-trigger').setAttribute('aria-expanded', 'false'); updatePickerTrigger(group); } });
+      }
+      function toggleDropdown(group) {
+        const open = !group.classList.contains('open'); closeDropdowns(); if (!open) return;
+        group.classList.add('open'); group.querySelector('.multi-picker-trigger').setAttribute('aria-expanded', 'true');
+        const rect = group.getBoundingClientRect(); const height = Math.min(260, [...group.querySelectorAll('.picker-source label')].filter(label => !label.hidden).length * 44 + 8);
+        group.classList.toggle('opens-up', window.innerHeight - rect.bottom < height && rect.top > height);
       }
       function renumberContacts() {
         contactList.querySelectorAll('.contact-row').forEach((row, index) => {
@@ -471,18 +494,18 @@
         row.innerHTML = [
           '<div class="contact-row-header"><span class="contact-number"></span><div class="contact-actions"><button type="button" class="add">新增</button><button type="button" class="remove">删除</button></div></div>',
           '<div class="field"><label for="contact-name-' + id + '">联系人</label><input id="contact-name-' + id + '" name="contactName" placeholder="请输入联系人" /></div>',
-          '<div class="field" data-picker-group="contact-type-' + id + '"><div class="group-label" id="contact-type-label-' + id + '">客商类型</div><button type="button" class="multi-picker-trigger" id="contact-type-trigger-' + id + '" aria-labelledby="contact-type-label-' + id + ' contact-type-trigger-' + id + '" data-placeholder="请选择客商类型" aria-haspopup="dialog" aria-expanded="false">请选择客商类型</button><div class="picker-source"><label><input type="checkbox" name="contactPartnerType" value="客户" />客户</label><label><input type="checkbox" name="contactPartnerType" value="供应商" />供应商</label></div></div>',
+          '<div class="field is-dropdown" data-picker-group="contact-role-' + id + '"><div class="group-label" id="contact-role-label-' + id + '">角色</div><button type="button" class="multi-picker-trigger" id="contact-role-trigger-' + id + '" aria-labelledby="contact-role-label-' + id + ' contact-role-trigger-' + id + '" data-placeholder="请选择角色" aria-haspopup="true" aria-expanded="false">请选择角色</button><div class="picker-source" role="group" aria-label="联系人角色"></div></div>',
           '<div class="field"><label for="contact-phone-' + id + '">联系电话</label><input id="contact-phone-' + id + '" name="contactPhone" type="tel" placeholder="请输入联系电话" /></div>',
           '<div class="field"><label for="contact-email-' + id + '">联系邮箱</label><input id="contact-email-' + id + '" name="contactEmail" type="email" placeholder="请输入联系邮箱" /></div>'
         ].join('');
-        row.querySelectorAll('[name="contactPartnerType"]').forEach(input => { input.checked = selectedPartnerTypes().includes(input.value); });
         if (sourceRow) sourceRow.after(row); else contactList.appendChild(row);
         refreshContactRequirements(row);
-        updatePickerTrigger(row.querySelector('[data-picker-group]'));
+        refreshContactRoles(row);
         renumberContacts();
         if (sourceRow) row.querySelector('[name="contactName"]').focus();
       }
       function showPage(pageId) {
+        closeDropdowns();
         if (pageId !== 'approval-page') lastApplicationPage = pageId;
         document.querySelectorAll('.page').forEach(page => page.classList.toggle('active', page.id === pageId));
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -590,8 +613,15 @@
       });
       form.addEventListener('click', event => {
         const trigger = event.target.closest('.multi-picker-trigger');
-        if (trigger) openPicker(trigger.closest('[data-picker-group]'));
+        if (trigger) { const group = trigger.closest('[data-picker-group]'); if (group === typePicker) { closeDropdowns(); openPicker(group); } else toggleDropdown(group); }
       });
+      form.querySelectorAll('[data-picker-group="partner-role"], [data-picker-group="partner-business"]').forEach(group => { group.classList.add('is-dropdown'); group.querySelector('.multi-picker-trigger').setAttribute('aria-haspopup', 'true'); group.querySelector('.picker-source').setAttribute('role', 'group'); group.querySelector('.picker-source').setAttribute('aria-label', group.querySelector('.group-label').textContent); });
+      form.addEventListener('change', event => {
+        const group = event.target.closest('.is-dropdown'); if (!group || event.target.type !== 'checkbox') return;
+        updatePickerTrigger(group);
+        if (event.target.name === 'partnerRole') contactList.querySelectorAll('.contact-row').forEach(refreshContactRoles);
+      });
+      document.addEventListener('click', event => closeDropdowns(event.target.closest('.is-dropdown')));
       contactList.addEventListener('click', event => {
         const row = event.target.closest('.contact-row');
         if (event.target.closest('.add')) addContact(row);
@@ -607,7 +637,7 @@
       document.getElementById('sheet-cancel').addEventListener('click', closePicker);
       document.getElementById('sheet-confirm').addEventListener('click', confirmPicker);
       sheet.addEventListener('click', event => { if (event.target === sheet) closePicker(); });
-      document.addEventListener('keydown', event => { if (event.key === 'Escape' && activePicker) closePicker(); });
+      document.addEventListener('keydown', event => { if (event.key !== 'Escape') return; if (activePicker) closePicker(); else closeDropdowns(); });
       document.getElementById('success-confirm').addEventListener('click', closeSuccess);
       form.addEventListener('submit', event => {
         event.preventDefault();
