@@ -216,7 +216,7 @@
       <div class="modal-head"><h2 id="customer-title">新增客商申请</h2><button type="button" class="close-modal" data-close="customer-overlay" aria-label="关闭">×</button></div>
       <div class="modal-body">
         <div class="form-grid">
-          <div class="field"><label class="required">客商类型</label><div class="type-picker" id="partner-type-picker"><button type="button" class="type-picker-trigger" id="partner-type-trigger">客户</button><div class="type-picker-menu" role="group" aria-label="客商类型"><label><input type="checkbox" name="partnerType" value="客户" checked />客户</label><label><input type="checkbox" name="partnerType" value="供应商" />供应商</label></div></div></div><div class="field"><label class="required">国内/境外</label><select name="domesticOverseas" required><option value="">请选择</option><option>国内</option><option>境外</option></select></div>
+          <div class="field" data-required-picker><label class="required" id="partner-type-label">客商类型</label><div class="type-picker" id="partner-type-picker"><button type="button" class="type-picker-trigger" id="partner-type-trigger" data-placeholder="请选择客商类型" aria-labelledby="partner-type-label partner-type-trigger" aria-expanded="false">客户</button><div class="type-picker-menu" role="group" aria-label="客商类型"><label><input type="checkbox" name="partnerType" value="客户" checked />客户</label><label><input type="checkbox" name="partnerType" value="供应商" />供应商</label></div></div></div><div class="field"><label class="required">国内/境外</label><select name="domesticOverseas" required><option value="">请选择</option><option>国内</option><option>境外</option></select></div>
           <div class="field" data-shared-field="true"><label class="required">中文名称</label><input name="chineseName" required /></div><div class="field" data-shared-field="true"><label class="required">简称</label><input name="shortName" required /></div>
           <div class="field" data-shared-field="true"><label class="required">英文名称</label><input name="englishName" required /></div><div class="field customer-only" data-customer-only="true"><label class="required">含海外仓</label><select name="overseasWarehouse" data-customer-required required><option value="">请选择</option><option>是</option><option>否</option></select></div>
           <div class="field" data-shared-field="true"><label class="required">是否同行</label><select name="isPeer" required><option value="">请选择</option><option>是</option><option>否</option></select></div><div class="field customer-only" data-customer-only="true"><label class="required">客户级别</label><select name="customerLevel" data-customer-required required><option value="">请选择</option><option>S类</option><option>A类</option><option>B类</option></select></div>
@@ -271,6 +271,7 @@
       function pickerValidationMessage(picker) {
         if (![...picker.querySelectorAll('input')].some(input => !input.disabled)) return '';
         const values = selected(picker);
+        if (picker === typePicker) return values.length ? '' : '请至少选择一种客商类型';
         if (picker.id === 'trade-type-picker') return values.length ? '' : '请至少选择一项贸易类型';
         if (picker === rolePicker) return roleValidationMessage(selectedPartnerTypes(), values);
         if (picker.classList.contains('contact-role-picker')) return !selectedPartnerTypes().includes('客户') || values.length ? '' : '请至少选择一个联系人角色';
@@ -330,7 +331,7 @@
       form.addEventListener('click', event => { const trigger = event.target.closest('.type-picker-trigger'); if (trigger) togglePicker(trigger.closest('.type-picker')); });
       form.addEventListener('change', event => {
         const input = event.target; const picker = input.closest('.type-picker'); if (!picker) return;
-        if (input.name === 'partnerType') { if (!selectedPartnerTypes().length) { input.checked = true; showToast('至少选择一种客商类型'); return; } closePickers(typePicker); refreshPartnerTypeSections(); }
+        if (input.name === 'partnerType') { closePickers(typePicker); refreshPartnerTypeSections(); }
         if (input.name === 'partnerRole') syncContactRoles();
         refreshSummary(picker);
       });
@@ -343,6 +344,7 @@
       form.querySelectorAll('textarea').forEach(area => area.addEventListener('input', () => { area.parentElement.querySelector('.counter').textContent = area.value.length + '/500'; }));
       function validate() {
         let firstInvalid = null; let firstMessage = '';
+        if (!selectedPartnerTypes().length) { firstInvalid = typePicker.querySelector('button'); firstMessage = '请至少选择一种客商类型'; }
         form.querySelectorAll('.has-error').forEach(element => element.classList.remove('has-error'));
         form.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), select, textarea').forEach(input => {
           const invalid = !input.disabled && ((input.required && !input.value.trim()) || !input.validity.valid);

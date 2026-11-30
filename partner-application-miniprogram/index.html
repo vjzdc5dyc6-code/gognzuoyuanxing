@@ -171,16 +171,6 @@
     .dialog-title { margin-bottom: 10px; font-size: 20px; font-weight: 700; color: #26343d; }
     .dialog-message { margin: 0 0 20px; color: #5f6d77; line-height: 1.7; }
     .dialog-confirm { width: 100%; height: 42px; border-radius: 22px; color: #fff; background: var(--wx-blue); font-size: 16px; font-weight: 600; }
-    .sheet-backdrop { position: fixed; inset: 0; z-index: 60; display: none; align-items: flex-end; background: rgba(25, 39, 50, .42); }
-    .sheet-backdrop.open { display: flex; }
-    .multi-sheet { width: min(100%, 640px); max-height: 78vh; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -10px 32px rgba(24, 53, 75, .22); }
-    .sheet-header { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid #e3e9ed; }
-    .sheet-header button { padding: 6px 4px; color: var(--wx-blue-dark); background: transparent; font-size: 15px; }
-    .sheet-header strong { font-size: 17px; }
-    .sheet-list { max-height: 58vh; overflow-y: auto; padding: 12px 16px 18px; }
-    .sheet-option { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 10px; border-bottom: 1px solid #edf1f3; color: #46515a; }
-    .sheet-option input { width: 19px; height: 19px; margin: 0; flex: none; accent-color: var(--wx-blue); }
-    .sheet-option span { overflow-wrap: anywhere; }
     @media (max-width: 520px) {
       .home-body { padding: 48px 15px 102px; }
       .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
@@ -217,10 +207,10 @@
       <nav class="preview-tabs" aria-label="原型页面切换"><button type="button" class="active" data-view="application">客商申请</button><button type="button" data-view="approval">审批页</button></nav>
       <main class="form-scroll"><form class="form-card" id="partner-form" novalidate>
         <h1 class="section-title">基础信息</h1>
-        <div class="field" id="partner-type-picker" data-picker-group="partner-type" data-required-group>
+        <div class="field is-dropdown" id="partner-type-picker" data-picker-group="partner-type" data-required-group>
           <label class="group-label required" id="partner-type-label">客商类型</label>
-          <button type="button" class="multi-picker-trigger" data-placeholder="请选择客商类型" aria-labelledby="partner-type-label partner-type-trigger" id="partner-type-trigger" aria-haspopup="dialog" aria-expanded="false">客户</button>
-          <div class="picker-source"><label><input type="checkbox" name="partnerType" value="客户" checked />客户</label><label><input type="checkbox" name="partnerType" value="供应商" />供应商</label></div>
+          <button type="button" class="multi-picker-trigger" data-placeholder="请选择客商类型" aria-labelledby="partner-type-label partner-type-trigger" id="partner-type-trigger" aria-haspopup="true" aria-expanded="false">客户</button>
+          <div class="picker-source" role="group" aria-label="客商类型"><label><input type="checkbox" name="partnerType" value="客户" checked />客户</label><label><input type="checkbox" name="partnerType" value="供应商" />供应商</label></div>
         </div>
         <div class="field"><label class="required" for="region">国内/境外</label><div class="select-wrap"><select id="region" name="region" required><option value="">请选择</option><option>国内</option><option>境外</option></select></div></div>
         <div class="field"><label class="required" for="chinese-name">中文名称</label><input id="chinese-name" name="chineseName" required placeholder="请输入中文名称" /></div>
@@ -280,9 +270,6 @@
   <div class="dialog-backdrop" id="success-dialog" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-hidden="true">
     <div class="dialog"><div class="dialog-title" id="success-title">提交成功</div><p class="dialog-message">申请已提交，已进入企微“客商申请审核”流程，审批节点将按客商类型配置。</p><button type="button" class="dialog-confirm" id="success-confirm">我知道了</button></div>
   </div>
-  <div class="sheet-backdrop" id="multi-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
-    <div class="multi-sheet"><div class="sheet-header"><button type="button" id="sheet-cancel">取消</button><strong id="sheet-title">请选择</strong><button type="button" id="sheet-confirm">完成</button></div><div class="sheet-list" id="sheet-list"></div></div>
-  </div>
   <script>
     (() => {
       const form = document.getElementById('partner-form');
@@ -292,14 +279,10 @@
       const contractDateField = document.getElementById('contract-date-field');
       const contractDeadline = document.getElementById('contract-deadline');
       const applicationContent = document.getElementById('application-content');
-      const sheet = document.getElementById('multi-sheet');
-      const sheetList = document.getElementById('sheet-list');
       const successDialog = document.getElementById('success-dialog');
       const toast = document.getElementById('toast');
       let toastTimer;
       let contactId = 0;
-      let activePicker = null;
-      let draftInputs = [];
       let lastApplicationPage = 'home-page';
       let approvalType = 'both';
       const approvalFields = [
@@ -425,6 +408,7 @@
       function pickerValidationMessage(group) {
         if (![...group.querySelectorAll('input')].some(input => !input.disabled)) return '';
         const values = selectedValues(group);
+        if (group === typePicker) return values.length ? '' : '请至少选择一种客商类型';
         if (group.dataset.pickerGroup === 'trade-type') return values.length ? '' : '请至少选择一项贸易类型';
         if (group.dataset.pickerGroup === 'partner-role') return roleValidationMessage(selectedPartnerTypes(), values);
         if (group.dataset.pickerGroup.startsWith('contact-role-')) return !selectedPartnerTypes().includes('客户') || values.length ? '' : '请至少选择一个联系人角色';
@@ -538,57 +522,9 @@
         document.querySelectorAll('.page').forEach(page => page.classList.toggle('active', page.id === pageId));
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
-      function openPicker(group) {
-        activePicker = group;
-        draftInputs = [];
-        sheetList.replaceChildren();
-        document.getElementById('sheet-title').textContent = group.querySelector('.group-label').textContent;
-        group.querySelectorAll('.picker-source label').forEach(label => {
-          const source = label.querySelector('input');
-          if (label.hidden || source.disabled) return;
-          const option = document.createElement('label');
-          option.className = 'sheet-option';
-          const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox';
-          checkbox.checked = source.checked;
-          checkbox.value = source.value;
-          const text = document.createElement('span');
-          text.textContent = label.textContent.trim();
-          option.append(checkbox, text);
-          sheetList.appendChild(option);
-          draftInputs.push({ source, checkbox });
-        });
-        group.querySelector('.multi-picker-trigger').setAttribute('aria-expanded', 'true');
-        sheet.classList.add('open');
-        sheet.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        document.getElementById('sheet-cancel').focus();
-      }
-      function closePicker() {
-        const trigger = activePicker?.querySelector('.multi-picker-trigger');
-        trigger?.setAttribute('aria-expanded', 'false');
-        sheet.classList.remove('open');
-        sheet.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        activePicker = null;
-        draftInputs = [];
-        trigger?.focus({ preventScroll: true });
-      }
-      function confirmPicker() {
-        if (!activePicker) return;
-        const isPartnerType = activePicker === typePicker;
-        if (isPartnerType && !draftInputs.some(item => item.checkbox.checked)) {
-          showToast('至少选择一种客商类型');
-          return;
-        }
-        const changed = draftInputs.some(item => item.source.checked !== item.checkbox.checked);
-        draftInputs.forEach(item => { item.source.checked = item.checkbox.checked; });
-        updatePickerTrigger(activePicker);
-        if (isPartnerType && changed) refreshPartnerTypeSections();
-        closePicker();
-      }
       function validate() {
         let firstInvalid = null; let firstMessage = '';
+        if (!selectedPartnerTypes().length) { firstInvalid = typePicker.querySelector('button'); firstMessage = '请至少选择一种客商类型'; }
         form.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), select, textarea').forEach(input => {
           const invalid = !input.disabled && ((input.required && !input.value.trim()) || !input.validity.valid);
           input.classList.toggle('invalid-field', invalid); input.setAttribute('aria-invalid', String(invalid));
@@ -616,7 +552,7 @@
         if (button.dataset.view === 'application') { showPage(lastApplicationPage); return; }
         if (document.getElementById('partner-page').classList.contains('active')) {
           const types = selectedPartnerTypes();
-          approvalType = types.includes('客户') ? (types.includes('供应商') ? 'both' : 'customer') : 'supplier';
+          if (types.length) approvalType = types.includes('客户') ? (types.includes('供应商') ? 'both' : 'customer') : 'supplier';
           document.getElementById('approval-source').value = '小程序';
         }
         renderApproval(); showPage('approval-page');
@@ -637,11 +573,12 @@
       });
       form.addEventListener('click', event => {
         const trigger = event.target.closest('.multi-picker-trigger');
-        if (trigger) { const group = trigger.closest('[data-picker-group]'); if (group === typePicker) { closeDropdowns(); openPicker(group); } else toggleDropdown(group); }
+        if (trigger) toggleDropdown(trigger.closest('[data-picker-group]'));
       });
       form.querySelectorAll('[data-picker-group="partner-role"], [data-picker-group="partner-business"]').forEach(group => { group.classList.add('is-dropdown'); group.querySelector('.multi-picker-trigger').setAttribute('aria-haspopup', 'true'); group.querySelector('.picker-source').setAttribute('role', 'group'); group.querySelector('.picker-source').setAttribute('aria-label', group.querySelector('.group-label').textContent); });
       form.addEventListener('change', event => {
         const group = event.target.closest('.is-dropdown'); if (!group || !event.target.matches('input[type="checkbox"], input[type="radio"]')) return;
+        if (event.target.name === 'partnerType') refreshPartnerTypeSections();
         updatePickerTrigger(group);
         if (event.target.name === 'partnerRole') contactList.querySelectorAll('.contact-row').forEach(refreshContactRoles);
       });
@@ -658,10 +595,7 @@
       contractStatus.addEventListener('change', refreshContractDate);
       applicationContent.addEventListener('input', () => { document.getElementById('content-counter').textContent = applicationContent.value.length + '/500'; });
       form.addEventListener('input', event => { event.target.classList.remove('invalid-field'); });
-      document.getElementById('sheet-cancel').addEventListener('click', closePicker);
-      document.getElementById('sheet-confirm').addEventListener('click', confirmPicker);
-      sheet.addEventListener('click', event => { if (event.target === sheet) closePicker(); });
-      document.addEventListener('keydown', event => { if (event.key !== 'Escape') return; if (activePicker) closePicker(); else closeDropdowns(); });
+      document.addEventListener('keydown', event => { if (event.key !== 'Escape') return; closeDropdowns(); });
       document.getElementById('success-confirm').addEventListener('click', closeSuccess);
       form.addEventListener('submit', event => {
         event.preventDefault();
