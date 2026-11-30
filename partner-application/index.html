@@ -357,7 +357,7 @@
         });
         if (firstInvalid) { firstInvalid.focus(); showToast(firstMessage); return false; } return true;
       }
-      form.addEventListener('submit', event => { event.preventDefault(); closePickers(); if (!validate()) return; showToast('申请已提交，已进入企微“客商申请审核”流程，审批节点将按客商类型配置'); closeModal(); });
+      form.addEventListener('submit', event => { event.preventDefault(); closePickers(); if (!validate()) return; showToast('申请已提交，后续审批沿用企微现有审批页面和流程'); closeModal(); });
       addContact(); refreshPartnerTypeSections();
     })();
   </script>
