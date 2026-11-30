@@ -230,7 +230,7 @@
         <div class="field"><label class="required" for="is-peer">是否同行</label><div class="select-wrap"><select id="is-peer" name="isPeer" required><option value="">请选择</option><option>是</option><option>否</option></select></div></div>
         <div class="field customer-only"><label class="required" for="customer-level">客户级别</label><div class="select-wrap"><select id="customer-level" name="customerLevel" data-customer-required required><option value="">请选择</option><option>S类</option><option>A类</option><option>B类</option></select></div></div>
         <div class="field"><label class="required" for="address">地址</label><input id="address" name="address" required placeholder="请输入地址" /></div>
-        <div class="field customer-only"><label class="required" for="trade-type">贸易类型</label><input id="trade-type" name="tradeType" data-customer-required required placeholder="请输入关键词" /></div>
+        <div class="field customer-only is-dropdown single-picker" data-picker-group="trade-type" data-required-group><label class="group-label required" id="trade-type-label">贸易类型</label><button type="button" class="multi-picker-trigger" id="trade-type-trigger" data-placeholder="请选择贸易类型" aria-labelledby="trade-type-label trade-type-trigger" aria-haspopup="true" aria-expanded="false">请选择贸易类型</button><div class="picker-source" role="group" aria-label="贸易类型"><label><input type="radio" name="tradeType" value="FBA" data-customer-required required />FBA</label><label><input type="radio" name="tradeType" value="CMR" data-customer-required required />CMR</label><label><input type="radio" name="tradeType" value="CFR" data-customer-required required />CFR</label><label><input type="radio" name="tradeType" value="CIF" data-customer-required required />CIF</label><label><input type="radio" name="tradeType" value="CPT" data-customer-required required />CPT</label><label><input type="radio" name="tradeType" value="CIP" data-customer-required required />CIP</label></div></div>
         <div class="field customer-only"><label for="payment-term">账期</label><div class="select-wrap"><select id="payment-term" name="paymentTerm"><option>票结</option><option>月结</option></select></div></div>
         <div class="field customer-only"><label for="credit-limit">额度</label><input id="credit-limit" name="creditLimit" type="number" min="0" value="0" /></div>
         <div class="field"><label class="required" for="contract-status">签订合同</label><div class="select-wrap"><select id="contract-status" name="contractStatus" required><option value="未签订" selected>未签订</option><option value="已签订">已签订</option></select></div></div>
@@ -330,7 +330,7 @@
           englishName: type === 'customer' ? 'HUALAN TRADING DEMO CO., LTD.' : type === 'supplier' ? 'YUANCHUAN LOGISTICS DEMO CO., LTD.' : 'HAICHEN SUPPLY CHAIN DEMO CO., LTD.',
           overseasWarehouse: '是', isPeer: type === 'customer' ? '否' : '是', customerLevel: 'A类',
           address: '浙江省杭州市拱墅区运河商务中心 A 座 1206 室（演示地址）',
-          tradeType: '一般贸易/跨境电商', paymentTerm: '月结', creditLimit: type === 'both' ? '200000' : '100000',
+          tradeType: type === 'both' ? 'FBA' : 'CIF', paymentTerm: '月结', creditLimit: type === 'both' ? '200000' : '100000',
           contractStatus: customer ? '未签订' : '已签订', contractDeadline: '2026-12-31',
           partnerRole: customer ? (supplier ? ['客户', '船代', '仓库'] : ['客户']) : ['船代', '仓库'],
           businessType: customer ? ['海运出口', '空运出口', '综合物流'] : ['海运出口', '空运出口'],
@@ -411,7 +411,7 @@
         toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
       }
       function selectedValues(group) {
-        return [...group.querySelectorAll('.picker-source input[type="checkbox"]:checked')].filter(input => !input.disabled).map(input => input.value);
+        return [...group.querySelectorAll('.picker-source input:checked')].filter(input => !input.disabled).map(input => input.value);
       }
       function selectedPartnerTypes() { return selectedValues(typePicker); }
       function roleValidationMessage(types, roles) {
@@ -423,9 +423,11 @@
         return '';
       }
       function pickerValidationMessage(group) {
+        if (![...group.querySelectorAll('input')].some(input => !input.disabled)) return '';
         const values = selectedValues(group);
+        if (group.dataset.pickerGroup === 'trade-type') return values.length === 1 ? '' : '请选择贸易类型';
         if (group.dataset.pickerGroup === 'partner-role') return roleValidationMessage(selectedPartnerTypes(), values);
-        if (group.dataset.pickerGroup.startsWith('contact-role-')) return values.length ? '' : '请至少选择一个联系人角色';
+        if (group.dataset.pickerGroup.startsWith('contact-role-')) return !selectedPartnerTypes().includes('客户') || values.length ? '' : '请至少选择一个联系人角色';
         return values.length ? '' : '请选择相关业务类型';
       }
       function setPickerError(group, message) {
@@ -456,6 +458,7 @@
       }
       function refreshContactRequirements(row) {
         const hasCustomer = selectedPartnerTypes().includes('客户');
+        row.querySelector('[data-picker-group] .group-label').classList.toggle('required', hasCustomer);
         row.querySelectorAll('[name="contactName"], [name="contactPhone"]').forEach(input => setRequired(input, hasCustomer));
       }
       function refreshPartnerTypeSections() {
@@ -586,7 +589,7 @@
       }
       function validate() {
         let firstInvalid = null; let firstMessage = '';
-        form.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(input => {
+        form.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), select, textarea').forEach(input => {
           const invalid = !input.disabled && ((input.required && !input.value.trim()) || !input.validity.valid);
           input.classList.toggle('invalid-field', invalid); input.setAttribute('aria-invalid', String(invalid));
           if (invalid && !firstInvalid) { firstInvalid = input; firstMessage = '请补充必填信息并检查填写格式'; }
@@ -635,10 +638,11 @@
       form.addEventListener('click', event => {
         const trigger = event.target.closest('.multi-picker-trigger');
         if (trigger) { const group = trigger.closest('[data-picker-group]'); if (group === typePicker) { closeDropdowns(); openPicker(group); } else toggleDropdown(group); }
+        if (event.target.matches('.single-picker input[type="radio"]')) { closeDropdowns(); event.target.closest('[data-picker-group]').querySelector('button').focus(); }
       });
       form.querySelectorAll('[data-picker-group="partner-role"], [data-picker-group="partner-business"]').forEach(group => { group.classList.add('is-dropdown'); group.querySelector('.multi-picker-trigger').setAttribute('aria-haspopup', 'true'); group.querySelector('.picker-source').setAttribute('role', 'group'); group.querySelector('.picker-source').setAttribute('aria-label', group.querySelector('.group-label').textContent); });
       form.addEventListener('change', event => {
-        const group = event.target.closest('.is-dropdown'); if (!group || event.target.type !== 'checkbox') return;
+        const group = event.target.closest('.is-dropdown'); if (!group || !event.target.matches('input[type="checkbox"], input[type="radio"]')) return;
         updatePickerTrigger(group);
         if (event.target.name === 'partnerRole') contactList.querySelectorAll('.contact-row').forEach(refreshContactRoles);
       });
