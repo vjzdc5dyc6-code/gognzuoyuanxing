@@ -214,7 +214,7 @@
   #batchFlow .preview-actions{display:flex;gap:8px;flex:0 0 auto;padding:0 12px;margin-top:8px}
   #batchFlow .preview-actions .fm-btn{height:30px;padding:0 14px}
   #batchFlow .preview-table-scroll{flex:1;min-height:0;margin:8px 12px 12px;border:1px solid #e1ebf1;border-radius:3px;overflow:auto}
-  #batchFlow .bx-table{table-layout:fixed;width:100%;min-width:1620px;font-size:12px;border-collapse:separate;border-spacing:0}
+  #batchFlow .bx-table{table-layout:fixed;width:100%;min-width:1792px;font-size:12px;border-collapse:separate;border-spacing:0}
   #batchFlow .bx-table th,#batchFlow .bx-table td{height:34px;padding:0 4px;border-bottom:1px solid #ebf0f3;border-right:1px solid #f0f4f7;white-space:nowrap;background:#fff}
   #batchFlow .bx-table th{position:sticky;top:0;z-index:5;height:32px;background:#eef5f8;color:#506c7d;font-weight:600;text-align:left}
   #batchFlow .bx-table .fee-input{width:100%;height:28px;box-sizing:border-box;border:1px solid #cbdde7;border-radius:3px;padding:0 5px;color:#2a536c;background:#fff;font-size:12px}
@@ -222,24 +222,30 @@
   #batchFlow .bx-table .fee-input:focus{outline:none;border-color:#66b5dd}
   #batchFlow .bx-table .fee-input.err{border-color:#ef7277;background:#fff5f5}
   #batchFlow .bx-table .fee-input:disabled{color:#6b7f8f;background:transparent;border-color:transparent;text-decoration:line-through}
-  /* 列宽：勾选列与业务编号固定在左侧，横向滚动时归属始终可见 */
+  /* 不可编辑的列（收支类型、税额）：只显示文字 */
+  #batchFlow .bx-table td.ro{color:#2a536c;overflow:hidden;text-overflow:ellipsis}
+  /* 列宽按字段规格表的 19 列（加勾选列共 20 列）：勾选列与业务编号固定在左侧，横向滚动时归属始终可见；总宽 1792，明细全屏（1906 宽视口）仍能一屏放完 */
   #batchFlow .bx-table th.c-check{width:46px}
-  #batchFlow .bx-table th.c-order{width:160px}
-  #batchFlow .bx-table th:nth-child(3){width:104px}
-  #batchFlow .bx-table th:nth-child(4){width:150px}
-  #batchFlow .bx-table th:nth-child(5){width:58px}
-  #batchFlow .bx-table th:nth-child(6){width:64px}
-  #batchFlow .bx-table th:nth-child(7){width:88px}
-  #batchFlow .bx-table th:nth-child(8){width:100px}
-  #batchFlow .bx-table th:nth-child(9){width:70px}
-  #batchFlow .bx-table th:nth-child(10){width:88px}
-  #batchFlow .bx-table th:nth-child(11){width:100px}
-  #batchFlow .bx-table th:nth-child(12){width:62px}
-  #batchFlow .bx-table th:nth-child(13){width:100px}
-  #batchFlow .bx-table th:nth-child(14){width:150px}
-  #batchFlow .bx-table th:nth-child(15){width:80px}
-  /* 备注可能较长（客情为 礼品 / 对接人 / 物流 拼接），输入框内可横向滚动，悬停显示全文；列宽取 200，明细全屏（1906 宽视口）仍能一屏放完所有列 */
-  #batchFlow .bx-table th:nth-child(16){width:200px}
+  #batchFlow .bx-table th.c-order{width:140px}
+  #batchFlow .bx-table th:nth-child(3){width:64px}
+  #batchFlow .bx-table th:nth-child(4){width:104px}
+  #batchFlow .bx-table th:nth-child(5){width:120px}
+  #batchFlow .bx-table th:nth-child(6){width:120px}
+  #batchFlow .bx-table th:nth-child(7){width:120px}
+  #batchFlow .bx-table th:nth-child(8){width:92px}
+  #batchFlow .bx-table th:nth-child(9){width:56px}
+  #batchFlow .bx-table th:nth-child(10){width:60px}
+  #batchFlow .bx-table th:nth-child(11){width:84px}
+  #batchFlow .bx-table th:nth-child(12){width:96px}
+  #batchFlow .bx-table th:nth-child(13){width:64px}
+  #batchFlow .bx-table th:nth-child(14){width:80px}
+  #batchFlow .bx-table th:nth-child(15){width:96px}
+  #batchFlow .bx-table th:nth-child(16){width:58px}
+  #batchFlow .bx-table th:nth-child(17){width:84px}
+  #batchFlow .bx-table th:nth-child(18){width:92px}
+  #batchFlow .bx-table th:nth-child(19){width:76px}
+  /* 备注可能较长，输入框内可横向滚动，悬停显示全文 */
+  #batchFlow .bx-table th:nth-child(20){width:140px}
   #batchFlow .bx-table .c-check,#batchFlow .bx-table .c-order{position:sticky;left:0;z-index:1}
   #batchFlow .bx-table .c-check{text-align:center}
   #batchFlow .bx-table .c-check input{width:14px;height:14px;margin:0;vertical-align:middle}
@@ -461,7 +467,7 @@
             <table class="bx-table" id="bxTable">
               <thead><tr>
                 <th class="c-check"><input type="checkbox" id="bxAll" aria-label="全选当前显示的费用"></th>
-                <th class="c-order">业务编号</th><th>费用名称</th><th>结算对象</th><th>单位</th><th>数量</th><th>单价</th><th>不含税金额</th><th>税率</th><th>税额</th><th>含税金额</th><th>币种</th><th>汇率</th><th>开票抬头</th><th>国内国外</th><th>备注</th>
+                <th class="c-order">业务编号</th><th>收支类型</th><th>费用名称</th><th>结算对象</th><th>结算代理</th><th>开票抬头</th><th>是否需要开票</th><th>单位</th><th>数量</th><th>单价</th><th>不含税金额</th><th>税率</th><th>税额</th><th>含税金额</th><th>币种</th><th>汇率</th><th>单价是否含税</th><th>国内国外</th><th>备注</th>
               </tr></thead>
               <tbody id="bxBody"></tbody>
             </table>
@@ -598,10 +604,10 @@
     { no: 'HCSEHC26092005', status: '已解锁', customer: '浙江美瑞嘉科技有限公司' },
   ];
   const ORDER_NOS = ORDERS.map((o) => o.no);
-  const PARTNERS = ['顺丰速运', '杭州炎沐', '宁波远洋', '苏州恒达', '浙江美瑞嘉科技有限公司'];
-  // 收费项目带出默认税率和单位
+  const PARTNERS = ['顺丰速运', '报销', '杭州炎沐', '宁波远洋', '苏州恒达', '浙江美瑞嘉科技有限公司'];
+  // 收费项目带出默认税率和单位；月结快递费、礼品类是两种模板费用名称的固定取值
   const CHARGES = [
-    { name: '快递费', tax: 6, unit: '票' }, { name: '客情礼品费', tax: 13, unit: '票' }, { name: '文件费', tax: 6, unit: '票' },
+    { name: '月结快递费', tax: 6, unit: '票' }, { name: '礼品类', tax: 13, unit: '票' }, { name: '文件费', tax: 6, unit: '票' },
     { name: '操作费', tax: 6, unit: '票' }, { name: '海运费', tax: 0, unit: '票' }, { name: '拖车费', tax: 9, unit: '票' },
     { name: '报关费', tax: 6, unit: '票' }, { name: '其他', tax: 6, unit: '票' },
   ];
@@ -611,6 +617,10 @@
   const TAX_LABELS = TAX_OPTIONS.map((p) => p + '%');
   const UNITS = ['票', '箱', 'KG', 'CBM', 'BL', 'TEU', 'FEU', '天'];
   const DOMESTIC = ['国内', '国外'];
+  // 是否需要开票、单价是否含税：固定选项 是 / 否，默认是
+  const YES_NO = ['是', '否'];
+  // 收支类型固定为应付，不可编辑
+  const INCOME_EXPENSE = '应付';
   const CURRENCIES = ['RMB', 'USD', 'HKD', 'EUR', 'JPY'];
   // 汇率以 1e8 为单位的整数保存，避免浮点误差
   const RATES = { RMB: 100000000, USD: 712000000, HKD: 92000000, EUR: 778000000, JPY: 4800000 };
@@ -618,30 +628,31 @@
   const HISTORY = [];
 
   /* ================= 模板识别与字段映射 ================= */
+  // fixed：按字段规格表，两种模板各自固定的取值；其余字段从文件取值或用默认值
   const TEMPLATES = {
     sf: {
       label: '顺丰费用账单', must: ['运单号码', '计费重量'],
-      cols: { order: '系统单号', partner: '对方公司名称', qty: '计费重量', fee: '服务', amount: '应付金额', key: '运单号码' },
-      chargeMap: { 运费: '快递费' }, chargeDefault: '快递费',
+      cols: { order: '系统单号', date: '日期', qty: '计费重量', amount: '应付金额', key: '运单号码' },
+      fixed: { charge: '月结快递费', partner: '顺丰速运', agent: '顺丰速运', title: '顺丰速运' },
     },
     kq: {
       label: '客情录入表', must: ['礼品名称', '客户名称'],
-      cols: { order: '系统单号', partner: '客户名称', qty: '数量', price: '单价', amount: '总金额', fee: '礼品名称', key: '礼品名称', title: '开票抬头', requester: '需求对接人', logistics: '物流信息' },
-      chargeDefault: '客情礼品费',
+      cols: { order: '系统单号', qty: '数量', amount: '总金额', key: '礼品名称', title: '开票抬头' },
+      fixed: { charge: '礼品类', partner: '报销', agent: '报销' },
     },
   };
-  const ISSUE_FIELD = { R_PARTNER: 'partner', R_CHARGE: 'charge', R_AMOUNT: 'gross', R_QTY: 'qty', R_MATH: 'gross', R_CURRENCY: 'currency' };
+  const ISSUE_FIELD = { R_PARTNER: 'partner', R_AGENT: 'agent', R_CHARGE: 'charge', R_AMOUNT: 'gross', R_QTY: 'qty', R_MATH: 'gross', R_CURRENCY: 'currency' };
 
   /* ================= 演示文件（模拟数据） ================= */
   const SF_H = ['序号', '日期', '运单号码', '寄件地区', '到件地区', '对方公司名称', '计费重量', '产品类型', '付款方式', '费用(元)', '折扣/促销', '应付金额', '经手人', '服务', '销售', '系统单号'];
   const sfRow = (no, date, waybill, to, weight, product, pay, fee, amount, service, order) => [no, date, waybill, '杭州', to, '顺丰速运', weight, product, pay, fee, '0.00', amount, '杨亚芳', service, '方结', order];
   const sfTotal = (amount) => ['', '合 计', '', '', '', '', '', '', '', amount, '0.00', amount];
-  // 演示文件只保留演示闭环所需的最少问题：「保价费」未匹配收费项目（异常）、应付金额为负数（待确认），其余正常
+  // 演示文件只保留演示闭环所需的最少问题：第 3 行的系统单号少了一位（业务编号不存在，异常）、应付金额为负数（正常），其余正常
   const SF_SHEET = { name: '账单明细', rows: [
     ['快递运单费用'], SF_H,
     sfRow('1', '10-08', 'SF1545845732281', '嘉兴', '1.000', '顺丰标快', '寄付', '12.00', '12.00', '运费', 'HCSEHC26091371'),
     sfRow('2', '10-09', 'SF1545845732282', '上海', '2.500', '顺丰特快', '寄付', '45.00', '45.00', '运费', 'HCSEHC26091372'),
-    sfRow('3', '10-10', 'SF1545845732284', '苏州', '0.800', '顺丰标快', '到付', '18.00', '18.00', '保价费', 'HCSEHC26091372'),
+    sfRow('3', '10-10', 'SF1545845732284', '苏州', '0.800', '顺丰标快', '到付', '18.00', '18.00', '保价费', 'HCSEHC2609137'),
     sfRow('4', '10-13', 'SF1545845732288', '广州', '1.000', '顺丰标快', '寄付', '(12.00)', '(12.00)', '运费', 'HCSEHC26091373'),
     sfRow('5', '10-15', 'SF1545845732290', '南京', '2.000', '顺丰标快', '寄付', '28.00', '28.00', '运费', 'HCSEHC26091374'),
     sfTotal('91.00'),
@@ -794,8 +805,8 @@
         }
         const get = (k) => { const at = info.cols[k]; return at >= 0 ? text(cells[at]) : ''; };
         info.items.push({
-          rowNumber: i + 1, order: get('order').toUpperCase(), partner: get('partner'), qtyText: get('qty'), priceText: get('price'),
-          amountText: get('amount'), feeRaw: get('fee'), key: get('key'), titleText: get('title'), requester: get('requester'), logistics: get('logistics'),
+          rowNumber: i + 1, order: get('order').toUpperCase(), qtyText: get('qty'), priceText: get('price'),
+          amountText: get('amount'), key: get('key'), titleText: get('title'), dateText: get('date'),
         });
       }
     }
@@ -842,6 +853,19 @@
   }
   const sigOf = (r) => JSON.stringify([r.v.partner, r.v.charge, r.v.qtyMilli, r.v.priceMicro, r.v.netCents, r.v.taxRateBp, r.v.taxCents, r.v.grossCents, r.v.currency, r.v.rate8, r.v.cnyCents, r.v.unit, r.v.invoiceTitle, r.v.settleType, r.v.domForeign, r.deleted]);
 
+  // 快递费用备注里的「模板日期」：取工作表第一条带日期的费用行，整理成 yyyy-MM；只有月-日的按当年算
+  const monthOf = (p) => {
+    for (const it of p.items) {
+      const ym = /^(\d{4})\s*[年\-\/.]\s*(\d{1,2})(?!\d)/.exec((it.dateText || '').trim());
+      if (ym) return ym[1] + '-' + pad2(ym[2]);
+    }
+    for (const it of p.items) {
+      const md = /^(\d{1,2})[-\/.](\d{1,2})$/.exec((it.dateText || '').trim());
+      if (md) return new Date().getFullYear() + '-' + pad2(md[1]);
+    }
+    return '';
+  };
+
   function buildDocs(f) {
     const t = f.type ? TEMPLATES[f.type] : null;
     if (!t) return;
@@ -854,19 +878,20 @@
           d = { docId: 'D' + (++S.seq.d), fileId: f.fileId, orderNo: it.order, rows: [], issues: [], order: null };
           groups.set(it.order, d); f.docs.push(d); S.idx.doc[d.docId] = d;
         }
-        const charge = t.chargeMap ? (t.chargeMap[it.feeRaw] || '') : (it.feeRaw ? t.chargeDefault : '');
-        const c = chargeOf(charge || '其他');
+        const c = chargeOf(t.fixed.charge);
         const grossCents = parseAmount(it.amountText).cents;
         const v = {
-          partner: it.partner, chargeRaw: it.feeRaw, charge,
-          qtyMilli: parseDec(it.qtyText, 3).val,
-          // 顺丰模板没有单价列：单价 = 含税金额 ÷ 计费重量
-          priceMicro: f.type === 'sf' ? (grossCents != null && parseDec(it.qtyText, 3).val ? Math.round((grossCents * 1e7) / parseDec(it.qtyText, 3).val) : null) : (it.priceText ? parseDec(it.priceText, 6).val : null),
+          // 费用名称、结算对象、结算代理按模板固定取值
+          partner: t.fixed.partner, agent: t.fixed.agent, chargeRaw: '', charge: t.fixed.charge,
+          // 数量固定为 1；单价 = 文件里的 应付金额 / 总金额（文件里的计费重量、数量列不取）
+          qtyMilli: 1000, priceMicro: grossCents == null ? null : grossCents * 10000,
           grossCents, netCents: null, taxCents: null, currency: 'RMB', rate8: RATES.RMB, cnyCents: null,
           taxRateBp: c.tax * 100, unit: c.unit,
-          // 开票抬头优先取文件里的「开票抬头」列，没有该列时默认取结算对象；结算类型默认票结；国内国外默认国内
-          invoiceTitle: it.titleText || it.partner, invoiceManual: !!it.titleText, settleType: '票结', domForeign: '国内',
-          remark: f.type === 'sf' ? it.key : ['礼品：' + it.feeRaw, it.requester && '对接人：' + it.requester, it.logistics && '物流：' + it.logistics].filter(Boolean).join('；'),
+          // 开票抬头：客情取文件里的「开票抬头」列（没有就用固定值），快递固定为顺丰速运；按规格只手动编辑，不跟随结算对象
+          invoiceTitle: t.fixed.title || it.titleText || t.fixed.partner, invoiceManual: true,
+          needInvoice: YES_NO[0], priceTaxIncl: YES_NO[0], domForeign: '国内', incomeExpense: INCOME_EXPENSE, settleType: '票结',
+          // 备注：快递为「模板日期 + 顺丰费用」，客情默认为空
+          remark: f.type === 'sf' ? monthOf(p) + '顺丰费用' : '',
           amountInvalid: false, amountRaw: it.amountText, qtyInvalid: false, qtyRaw: it.qtyText,
         };
         deriveFromGross(v);
@@ -968,7 +993,7 @@
       }
     }
 
-    // 费用行：结算对象、费用名称、币种、数量单价金额、批内重复、历史重复
+    // 费用行：结算对象、结算代理、费用名称、币种、数量单价金额、批内重复、历史重复
     const seenKey = new Map();
     for (const f of S.files) {
       if (!f.type) continue;
@@ -982,6 +1007,9 @@
           if (v.qtyMilli == null || v.qtyMilli <= 0) r.issues.push(add('R_QTY', v.qtyInvalid ? `数量「${v.qtyRaw}」无法识别` : '数量必须大于 0', ref));
           if (!v.partner) r.issues.push(add('R_PARTNER', '结算对象为空', ref));
           else if (!PARTNERS.includes(v.partner)) r.issues.push(add('R_PARTNER', `结算对象「${v.partner}」未匹配到合作伙伴`, ref));
+          // 结算代理与结算对象同口径：取值合作伙伴
+          if (!v.agent) r.issues.push(add('R_AGENT', '结算代理为空', ref));
+          else if (!PARTNERS.includes(v.agent)) r.issues.push(add('R_AGENT', `结算代理「${v.agent}」未匹配到合作伙伴`, ref));
           if (!v.charge || !CHARGE_NAMES.includes(v.charge)) r.issues.push(add('R_CHARGE', v.chargeRaw && !v.charge ? `费用名称「${v.chargeRaw}」未匹配到收费项目` : '费用名称未选择', ref));
           if (!CURRENCIES.includes(v.currency)) r.issues.push(add('R_CURRENCY', `币种「${v.currency}」无效`, ref));
           if (v.qtyMilli != null && v.priceMicro != null && v.grossCents != null && Math.abs(Math.round((v.qtyMilli * v.priceMicro) / 1e7) - v.grossCents) > 1) {
@@ -1064,7 +1092,7 @@
 
   /* ================= 渲染 ================= */
   const badgeOf = () => '<span class="bx-badge block">异常</span>';
-  const COLSPAN = 16;
+  const COLSPAN = 20;
 
   function render() {
     if (!S) return;
@@ -1253,21 +1281,26 @@
     const v = r.v;
     const err = (field) => (r.issues.some((i) => i.level === 'block' && i.field === field) ? ' err' : '');
     const num = (val, digits) => (val == null ? '' : dec(val, digits));
+    // 列顺序按字段规格表：业务编号、收支类型、费用名称、结算对象、结算代理、开票抬头、是否需要开票、单位、数量、单价、不含税金额、税率、税额、含税金额、币种、汇率、单价是否含税、国内国外、备注
     tr.innerHTML = `
       <td class="c-check"><input type="checkbox" class="row-check" aria-label="选择费用"${S.checked.has(r.rowId) ? ' checked' : ''}><i class="bx-dot" title="${r.status === 'bad' ? (hide ? '异常，点击显示问题' : '异常，点击隐藏问题') : '正常'}"></i></td>
       <td class="c-order">${selectHtml('bx-order', ORDER_NOS, d.orderNo, false)}</td>
+      <td class="ro">${esc(v.incomeExpense)}</td>
       <td>${selectHtml('bx-charge', CHARGE_NAMES, v.charge || v.chargeRaw, false, !!err('charge'))}</td>
       <td>${selectHtml('bx-partner', PARTNERS, v.partner, false, !!err('partner'))}</td>
+      <td>${selectHtml('bx-agent', PARTNERS, v.agent, false, !!err('agent'))}</td>
+      <td><input class="fee-input bx-title" list="bxTitles" value="${esc(v.invoiceTitle)}"></td>
+      <td>${selectHtml('bx-invoice', YES_NO, v.needInvoice, false)}</td>
       <td>${selectHtml('bx-unit', UNITS, v.unit, false)}</td>
       <td><input class="fee-input bx-qty${err('qty')}" value="${v.qtyMilli == null ? esc(v.qtyRaw || '') : dec(v.qtyMilli, 3)}"></td>
       <td><input class="fee-input bx-price" value="${num(v.priceMicro, 6)}"></td>
       <td><input class="fee-input bx-net" value="${plain(v.netCents)}"></td>
       <td>${selectHtml('bx-tax', TAX_LABELS, taxLabel(v.taxRateBp), false)}</td>
-      <td><input class="fee-input bx-taxamt" value="${plain(v.taxCents)}"></td>
+      <td class="ro">${plain(v.taxCents)}</td>
       <td><input class="fee-input bx-gross${err('gross')}" value="${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}"></td>
       <td>${selectHtml('bx-cur', CURRENCIES, v.currency, false)}</td>
       <td><input class="fee-input bx-rate" value="${num(v.rate8, 8)}"></td>
-      <td><input class="fee-input bx-title" list="bxTitles" value="${esc(v.invoiceTitle)}"></td>
+      <td>${selectHtml('bx-ptax', YES_NO, v.priceTaxIncl, false)}</td>
       <td>${selectHtml('bx-dom', DOMESTIC, v.domForeign, false)}</td>
       <td><input class="fee-input bx-remark" aria-label="备注" title="${esc(v.remark || '')}" value="${esc(v.remark || '')}"></td>`;
     return tr;
@@ -1345,18 +1378,17 @@
     const r = rowOf(rowId); if (!r) return;
     const v = r.v; const val = el.value; const cls = el.classList;
     if (cls.contains('bx-order')) { moveRow(r, val.trim().toUpperCase()); mergeDocs(); cleanupDocs(); S.sel = rowId; validate(); render(); return; }
-    if (cls.contains('bx-partner')) {
-      const old = v.partner; v.partner = val.trim();
-      // 开票抬头默认取结算对象：没有人工改过时跟随变化
-      if (!v.invoiceManual && (!v.invoiceTitle || v.invoiceTitle === old)) v.invoiceTitle = v.partner;
-    } else if (cls.contains('bx-charge')) {
+    if (cls.contains('bx-partner')) { v.partner = val.trim(); }
+    else if (cls.contains('bx-agent')) v.agent = val.trim();
+    else if (cls.contains('bx-invoice')) v.needInvoice = val;
+    else if (cls.contains('bx-ptax')) v.priceTaxIncl = val;
+    else if (cls.contains('bx-charge')) {
       v.charge = val; const c = chargeOf(val || '其他'); v.taxRateBp = c.tax * 100; v.unit = c.unit; recalc(r, 'taxRate');
     } else if (cls.contains('bx-unit')) v.unit = val;
     else if (cls.contains('bx-qty')) { const p = parseDec(val, 3); v.qtyMilli = p.val; v.qtyInvalid = !!p.invalid; v.qtyRaw = val; recalc(r, 'qty'); }
     else if (cls.contains('bx-price')) { const p = parseDec(val, 6); v.priceMicro = p.val; recalc(r, 'price'); }
     else if (cls.contains('bx-net')) { const p = parseAmount(val); v.netCents = p.cents; v.amountInvalid = !!p.invalid; v.amountRaw = val; recalc(r, 'net'); }
     else if (cls.contains('bx-tax')) { v.taxRateBp = Math.round(parseFloat(val) * 100) || 0; recalc(r, 'taxRate'); }
-    else if (cls.contains('bx-taxamt')) { const p = parseAmount(val); v.taxCents = p.cents; recalc(r, 'tax'); }
     else if (cls.contains('bx-gross')) { const p = parseAmount(val); v.grossCents = p.cents; v.amountInvalid = !!p.invalid; v.amountRaw = val; recalc(r, 'gross'); }
     else if (cls.contains('bx-cur')) { v.currency = val; recalc(r, 'currency'); }
     else if (cls.contains('bx-rate')) { const p = parseDec(val, 8); v.rate8 = p.val; recalc(r, 'rate'); }
