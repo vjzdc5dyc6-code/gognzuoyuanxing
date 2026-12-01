@@ -190,6 +190,11 @@
   #batchFlow .bx-src tr.data.sel td{background:#b9dcf6}
   #batchFlow .bx-src tr.data.sel td.rowno{background:#a8d3f2;color:#1f4a66}
   #batchFlow .bx-src-empty{padding:40px 16px;color:#66798a;text-align:center;font-size:13px;line-height:1.8}
+  /* OCR 识别的文件（PDF / JPG / PNG）：左侧先显示原图或 PDF 占位，下面是 OCR 识别结果表 */
+  #batchFlow .bx-ocr-img{margin:8px 8px 0;padding:8px;border:1px solid #dce7ed;border-radius:4px;background:#f7fafb;text-align:center}
+  #batchFlow .bx-ocr-img img{max-width:100%;max-height:260px;display:block;margin:0 auto}
+  #batchFlow .bx-ocr-page{display:flex;align-items:center;gap:10px;margin:8px 8px 0;padding:14px 12px;border:1px solid #dce7ed;border-radius:4px;background:#f7fafb;color:#315c75;font-size:13px}
+  #batchFlow .bx-ocr-page i{font-style:normal;font-weight:700;color:#fff;background:#c0392b;border-radius:3px;padding:2px 6px;font-size:12px}
   #batchFlow .preview-drawer-toggle{width:12px;border:0;border-left:2px solid #d6f0f8;border-right:2px solid #d6f0f8;border-radius:2px;background-color:#eaf8fc;background-image:radial-gradient(#83a9b7 1.2px,transparent 1.4px);background-size:4px 6px;background-position:center;background-repeat:repeat-y;cursor:col-resize;position:relative;touch-action:none;user-select:none}
   #batchFlow .preview-drawer-toggle:hover{background-color:#d9f2f8}
   /* 第二步：右侧导入应付明细 */
@@ -296,6 +301,9 @@
   #batchFlow .bx-file-switch{display:flex;gap:6px;flex:0 0 auto}
   #batchFlow .bx-float-body{flex:1;min-height:0;overflow:auto;padding:14px 16px}
   #batchFlow .bx-float-foot{flex:0 0 auto;display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid #e6eef2;background:#fbfdfe}
+  /* 导入结果：按需显示【继续处理异常】【重试写入】；【继续处理异常】靠左 */
+  #batchFlow .bx-float-foot [hidden]{display:none}
+  #batchFlow .bx-float-foot #bxDoneContinue{margin-right:auto}
   /* 识别中 */
   #batchFlow .recognize-loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#315c75}
   #batchFlow .recognize-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e4f4fb;color:#0c78c9;margin-bottom:12px;animation:bxPulse 1.2s infinite}
@@ -425,9 +433,9 @@
       <div class="upload-final" id="bxDrop">
         <svg width="38" height="38" viewBox="0 0 38 38"><path d="M19 26V8" stroke="#0c78c9" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M11 15l8-8 8 8" stroke="#0c78c9" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 28v4h26v-4" stroke="#0c78c9" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <strong>拖拽文件到这里</strong>
-        <p>请上传指定导入模板内容<br>单次导入文件数量上限 10 份</p>
+        <p>请上传XLSX/PDF/JPG/PNG格式文件<br>单次导入文件数量上限 10 份</p>
         <label class="fm-btn primary" for="bxFile">选择文件</label>
-        <input id="bxFile" type="file" accept=".xlsx,.xls" multiple hidden>
+        <input id="bxFile" type="file" accept=".xlsx,.pdf,.jpg,.jpeg,.png" multiple hidden>
       </div>
       <div class="bx-tpls"><span class="bx-tpls-label">导入模板</span><span class="bx-tpls-list" id="bxTpls"></span></div>
       <div class="bx-files">
@@ -485,9 +493,9 @@
   </div>
 
   <div class="bx-float-mask" id="bxDoneMask" hidden>
-    <div class="bx-float bx-float-done" role="alertdialog" aria-label="导入完成">
+    <div class="bx-float bx-float-done" role="alertdialog" aria-label="导入结果">
       <div class="bx-done-text" id="bxDoneText"></div>
-      <div class="bx-float-foot"><button class="fm-btn primary" id="bxDoneOk" type="button">确定</button></div>
+      <div class="bx-float-foot"><button class="fm-btn" id="bxDoneContinue" type="button" hidden>继续处理异常</button><button class="fm-btn" id="bxDoneRetry" type="button" hidden>重试写入</button><button class="fm-btn primary" id="bxDoneOk" type="button">确定</button></div>
     </div>
   </div>
 
@@ -594,21 +602,25 @@
   const ORDERS = [
     { no: 'HCSEHC26091371', status: '已解锁', customer: '浙江美瑞嘉科技有限公司' },
     { no: 'HCSEHC26091372', status: '已解锁', customer: '杭州炎沐' },
-    { no: 'HCSEHC26091373', status: '未解锁', customer: '宁波远洋' },
+    { no: 'HCSEHC26091373', status: '已解锁', customer: '宁波远洋' },
     { no: 'HCSEHC26091374', status: '已解锁', customer: '苏州恒达' },
     { no: 'HCSEHC26081435', status: '已解锁', customer: '杭州炎沐' },
     { no: 'HCSEHC26081436', status: '已解锁', customer: '宁波远洋' },
-    { no: 'HCSEHC26081437', status: '已关单', customer: '杭州炎沐' },
+    { no: 'HCSEHC26081437', status: '已提交', customer: '杭州炎沐' },
     { no: 'HCSEHC26092005', status: '已解锁', customer: '浙江美瑞嘉科技有限公司' },
   ];
   const ORDER_NOS = ORDERS.map((o) => o.no);
   const PARTNERS = ['顺丰速运', '报销', '杭州炎沐', '宁波远洋', '苏州恒达', '浙江美瑞嘉科技有限公司'];
-  // 收费项目带出默认税率和单位；月结快递费、礼品类是两种模板费用名称的固定取值
+  // 收费项目带出默认税率和单位；月结快递费、礼品费是两种模板费用名称的固定取值
   const CHARGES = [
-    { name: '月结快递费', tax: 6, unit: '票' }, { name: '礼品类', tax: 13, unit: '票' }, { name: '文件费', tax: 6, unit: '票' },
+    { name: '月结快递费', tax: 6, unit: '票' }, { name: '礼品费', tax: 13, unit: '票' }, { name: '文件费', tax: 6, unit: '票' },
     { name: '操作费', tax: 6, unit: '票' }, { name: '海运费', tax: 0, unit: '票' }, { name: '拖车费', tax: 9, unit: '票' },
     { name: '报关费', tax: 6, unit: '票' }, { name: '其他', tax: 6, unit: '票' },
   ];
+  // 开票抬头：合作伙伴下的所有开票抬头（演示数据）
+  const INVOICE_TITLES = ['顺丰速运', '顺丰速运有限公司杭州分公司', '报销', '杭州炎沐科技有限公司', '宁波远洋有限公司', '苏州恒达有限公司', '浙江美瑞嘉科技有限公司'];
+  // 业务单据的不可编辑状态（PRD 5.3）
+  const NON_EDITABLE = ['已审核', '预提交', '已提交', '已退关', '已关单', '已取消'];
   const CHARGE_NAMES = CHARGES.map((c) => c.name);
   const chargeOf = (name) => CHARGES.find((c) => c.name === name) || CHARGES[CHARGES.length - 1];
   const TAX_OPTIONS = [0, 1, 3, 5, 6, 9, 13];
@@ -622,24 +634,25 @@
   const CURRENCIES = ['RMB', 'USD', 'HKD', 'EUR', 'JPY'];
   // 汇率以 1e8 为单位的整数保存，避免浮点误差
   const RATES = { RMB: 100000000, USD: 712000000, HKD: 92000000, EUR: 778000000, JPY: 4800000 };
-  // 历史已导入费用（模拟服务端重复检查）
-  const HISTORY = [];
 
   /* ================= 模板识别与字段映射 ================= */
   // fixed：按字段规格表，两种模板各自固定的取值；其余字段从文件取值或用默认值
+  // required：模板必填字段（PRD 5.3），缺列或全部为空属于文件级问题
   const TEMPLATES = {
     sf: {
       label: '顺丰费用账单', must: ['运单号码', '计费重量'],
       cols: { order: '系统单号', date: '日期', qty: '计费重量', amount: '应付金额', key: '运单号码' },
       fixed: { charge: '月结快递费', partner: '顺丰速运', agent: '顺丰速运', title: '顺丰速运' },
+      required: ['系统单号', '应付金额'], itemKeys: { 系统单号: 'order', 应付金额: 'amountText' },
     },
     kq: {
       label: '客情录入表', must: ['礼品名称', '客户名称'],
       cols: { order: '系统单号', qty: '数量', amount: '总金额', key: '礼品名称', title: '开票抬头' },
-      fixed: { charge: '礼品类', partner: '报销', agent: '报销' },
+      fixed: { charge: '礼品费', partner: '报销', agent: '报销' },
+      required: ['系统单号', '开票抬头', '总金额'], itemKeys: { 系统单号: 'order', 开票抬头: 'titleText', 总金额: 'amountText' },
     },
   };
-  const ISSUE_FIELD = { R_PARTNER: 'partner', R_AGENT: 'agent', R_CHARGE: 'charge', R_AMOUNT: 'gross', R_QTY: 'qty', R_MATH: 'gross', R_CURRENCY: 'currency' };
+  const ISSUE_FIELD = { R_PARTNER: 'partner', R_AGENT: 'agent', R_CHARGE: 'charge', R_AMOUNT: 'gross', R_QTY: 'qty', R_CURRENCY: 'currency' };
 
   /* ================= 演示文件（模拟数据） ================= */
   const SF_H = ['序号', '日期', '运单号码', '寄件地区', '到件地区', '对方公司名称', '计费重量', '产品类型', '付款方式', '费用(元)', '折扣/促销', '应付金额', '经手人', '服务', '销售', '系统单号'];
@@ -655,13 +668,13 @@
     sfRow('5', '10-15', 'SF1545845732290', '南京', '2.000', '顺丰标快', '寄付', '28.00', '28.00', '运费', 'HCSEHC26091374'),
     sfTotal('91.00'),
   ] };
-  const KQ_H = ['礼品名称', '数量', '单价', '总金额', '邮寄地址', '系统单号：26年10月31日之前必须是解锁状态', '需求对接人（指的是填写此表的需求人）', '客户名称', '月毛利', '物流信息'];
-  const kqRow = (gift, qty, price, total, addr, order, who, customer, profit, log) => [gift, qty, price, total, addr, order, who, customer, profit, log];
+  const KQ_H = ['礼品名称', '数量', '单价', '总金额', '邮寄地址', '系统单号：26年10月31日之前必须是解锁状态', '需求对接人（指的是填写此表的需求人）', '客户名称', '开票抬头', '月毛利', '物流信息'];
+  const kqRow = (gift, qty, price, total, addr, order, who, customer, title, profit, log) => [gift, qty, price, total, addr, order, who, customer, title, profit, log];
   const KQ_SHEET = { name: '知味观', rows: [
     KQ_H,
-    kqRow('清影.松间碧月礼盒', '1', '135', '135', '杭州市拱墅区湖墅南路66号滨绿大厦A座704室 / 李白雪', 'HCSEHC26081435', '李白雪', '杭州炎沐', '1w+', '中通快递73725163983988'),
-    kqRow('桂花藕粉礼盒', '2', '88', '176', '宁波市鄞州区宁穿路 / 李白雪', 'HCSEHC26081436', '李白雪', '宁波远洋', '5k+', '中通快递73725163984001'),
-    kqRow('龙井茶礼盒', '3', '168', '504', '宁波市鄞州区宁穿路 / 李白雪', 'HCSEHC26081436', '李白雪', '宁波远洋', '5k+', '中通快递73725163984002'),
+    kqRow('清影.松间碧月礼盒', '1', '135', '135', '杭州市拱墅区湖墅南路66号滨绿大厦A座704室 / 李白雪', 'HCSEHC26081435', '李白雪', '杭州炎沐', '杭州炎沐科技有限公司', '1w+', '中通快递73725163983988'),
+    kqRow('桂花藕粉礼盒', '2', '88', '176', '宁波市鄞州区宁穿路 / 李白雪', 'HCSEHC26081436', '李白雪', '宁波远洋', '宁波远洋有限公司', '5k+', '中通快递73725163984001'),
+    kqRow('龙井茶礼盒', '3', '168', '504', '宁波市鄞州区宁穿路 / 李白雪', 'HCSEHC26081436', '李白雪', '宁波远洋', '宁波远洋有限公司', '5k+', '中通快递73725163984002'),
     ['', '', '合计', '815'],
   ] };
   const DEMO = [
@@ -724,7 +737,7 @@
   const fileIn = (f) => !!f && fileReady(f);
   const docIn = (d) => !!d && fileIn(fileOf(d.fileId));
   const allRows = (d) => d.rows.map(rowOf).filter(Boolean);
-  const liveRows = (d) => allRows(d).filter((r) => !r.deleted);
+  const liveRows = (d) => allRows(d).filter((r) => !r.deleted && !r.written);
 
   function freshState() {
     return {
@@ -905,13 +918,6 @@
   }
 
   /* ================= 校验：全批次重算；费用状态只有正常、异常 ================= */
-  const locTextOf = (it) => {
-    const tag = it.fileId ? fileLabel(it.fileId) : '';
-    if (it.rowId) { const r = rowOf(it.rowId); return r ? `${tag} ${r.sheet} 第${r.rowNumber}行` : tag; }
-    if (it.sheet != null) return `${tag} 工作表「${it.sheet}」`;
-    if (it.docId) { const d = docOf(it.docId); return d ? `${tag} 单据 ${d.orderNo || '（空）'}` : tag; }
-    return tag;
-  };
   function issueInScope(it) {
     if (it.fileId && !fileOf(it.fileId)) return false;
     if (it.docId && !docOf(it.docId)) return false;
@@ -933,139 +939,99 @@
     }
     for (const id in S.idx.row) S.idx.row[id].issues = [];
 
-    // 文件：可读性、模板识别；重复文件按内容摘要判断，不依赖文件名
+    // 文件级问题（PRD 5.3）：解析失败、未识别模板、与同批其它文件内容重复、缺少模板必填字段、必填字段全部为空
+    // 有文件级问题时，在第一步提示「文件名-规则」并留在第一步，删除或替换后再进入预览
     const digests = new Map();
     for (const f of S.files) {
-      if (f.status === 'failed') f.issues.push(add('F_READ', '文件解析失败：' + f.error, { fileId: f.fileId }));
-      else if (!f.type) f.issues.push(add('F_TYPE', '无法识别模板：未找到「运单号码 + 计费重量」或「礼品名称 + 客户名称」表头', { fileId: f.fileId }));
+      if (f.status === 'failed') f.issues.push(add('F_READ', '文件解析失败', { fileId: f.fileId }));
+      else if (!f.type) f.issues.push(add('F_TYPE', '未识别到快递/客情模板（模板名称为空）', { fileId: f.fileId }));
       else {
         const owner = digests.get(f.digest);
-        if (owner) f.issues.push(add('F_DUP', `与${fileLabel(owner)}内容完全重复`, { fileId: f.fileId }));
+        if (owner) { const o = fileOf(owner); f.issues.push(add('F_DUP', `与${o ? o.name.replace(/\.[^.]+$/, '') : fileLabel(owner)}内容重复`, { fileId: f.fileId })); }
         else digests.set(f.digest, f.fileId);
         if (f.mixed) f.issues.push(add('F_MIXED', '同一文件内包含多种模板的工作表，请拆分后分别导入', { fileId: f.fileId }));
+        const t = TEMPLATES[f.type];
+        const sheets = f.parsed.filter((x) => x.type === f.type);
+        const missing = t.required.filter((name) => !sheets.some((x) => x.header && hasCol(x.header, name)));
+        if (missing.length) f.issues.push(add('F_FIELD', `模板必填字段为空：${missing.join('、')}`, { fileId: f.fileId }));
+        else {
+          const items = sheets.flatMap((x) => x.items);
+          if (items.length && items.every((it) => t.required.every((name) => !String(it[t.itemKeys[name]] || '').trim()))) f.issues.push(add('F_EMPTY', '必填字段全部为空', { fileId: f.fileId }));
+        }
       }
     }
 
-    // 工作表：完整性与合计核对，覆盖没有打开的工作表
+    // 源文件行 → 费用行的定位索引（左右联动用）
     S.srcIdx = {};
     for (const f of S.files) {
       if (!f.type) continue;
       const fileRows = f.docs.flatMap((d) => allRows(d));
-      f.parsed.forEach((p, sheetIdx) => {
-        for (const r of fileRows) if (r.sheetIdx === sheetIdx) S.srcIdx[f.fileId + '|' + sheetIdx + '|' + r.rowNumber] = r.rowId;
-        if (p.empty) return;
-        if (p.type !== f.type) {
-          if (p.unknown) f.issues.push(add('S_NOHEADER', `工作表「${p.name}」有数据但未找到模板表头`, { fileId: f.fileId, sheet: p.name }));
-          return;
-        }
-        const rows = fileRows.filter((r) => r.sheetIdx === sheetIdx);
-        const live = rows.filter((r) => !r.deleted);
-        // 整张工作表的费用都已删除时，视为不导入该表，不再核对合计
-        if (!live.length) return;
-        const sumIn = live.reduce((a, r) => a + (r.v.grossCents || 0), 0);
-        if (p.totalCents == null || p.totalCents === sumIn) return;
-        // 源文件合计只与原始明细比较；人工改过金额或删除的行属于已说明的差额，不再提示
-        const parsed = rows.filter((r) => r.origGross !== undefined);
-        const sourceSum = parsed.reduce((a, r) => a + (r.origGross || 0), 0);
-        if (p.totalCents !== sourceSum) f.issues.push(add('S_TOTAL', `「${p.name}」源文件合计 ${money(p.totalCents)}，明细合计 ${money(sourceSum)}，相差 ${money(Math.abs(p.totalCents - sourceSum))}`, { fileId: f.fileId, sheet: p.name }));
-      });
+      f.parsed.forEach((x, sheetIdx) => { for (const r of fileRows) if (r.sheetIdx === sheetIdx) S.srcIdx[f.fileId + '|' + sheetIdx + '|' + r.rowNumber] = r.rowId; });
     }
 
-    // 单据：唯一归属与状态
+    // 业务单据（PRD 5.3）：业务编号在系统中不存在，或处于不可编辑状态
     for (const f of S.files) {
       for (const d of f.docs) {
-        // 整单费用都已删除时不再校验该单据
         if (!liveRows(d).length) continue;
-        const ref = { fileId: f.fileId, docId: d.docId };
-        if (!d.orderNo) { d.issues.push(add('D_MISSING', '业务编号为空', ref)); continue; }
+        const ref = { fileId: f.fileId, docId: d.docId }; const tag = `「${d.orderNo || ''}」`;
+        if (!d.orderNo) { d.issues.push(add('D_MISSING', `${tag}业务编号为空`, ref)); continue; }
         const order = ORDERS.find((o) => o.no === d.orderNo) || null;
-        if (order) {
-          d.order = order;
-          if (order.status === '已关单' || order.status === '已取消') d.issues.push(add('D_CLOSED', `业务单${order.status}，不能导入`, ref));
-          else if (order.status === '未解锁' && f.type === 'kq') d.issues.push(add('D_LOCKED', '业务单未解锁：客情费用要求业务编号为解锁状态', ref));
-        } else {
-          const cands = ORDERS.filter((o) => o.no.startsWith(d.orderNo) || d.orderNo.startsWith(o.no)).slice(0, 3);
-          const hint = cands.length ? `，疑似为 ${cands.map((c) => c.no).join(' / ')}` : '';
-          d.issues.push(add('D_NOTFOUND', `业务编号「${d.orderNo}」不存在${hint}`, ref));
-        }
+        if (!order) d.issues.push(add('D_NOTFOUND', `${tag}于系统中不存在`, ref));
+        else if (NON_EDITABLE.includes(order.status)) d.issues.push(add('D_CLOSED', `${tag}于系统中为不可编辑状态`, ref));
+        else d.order = order;
       }
     }
 
-    // 费用行：结算对象、结算代理、费用名称、币种、数量单价金额、批内重复、历史重复
-    const seenKey = new Map();
+    // 费用项（PRD 5.3）：提示为「业务编号」+ 规则
     for (const f of S.files) {
       if (!f.type) continue;
-      const isDupFile = f.issues.some((i) => i.code === 'F_DUP');
-      const keyName = f.type === 'sf' ? '运单号' : '礼品';
       for (const d of f.docs) {
         for (const r of liveRows(d)) {
-          const v = r.v;
+          const v = r.v; const tag = `「${d.orderNo || ''}」`;
           const ref = { fileId: f.fileId, docId: d.docId, rowId: r.rowId };
-          if (v.grossCents == null) r.issues.push(add('R_AMOUNT', v.amountInvalid ? `金额「${v.amountRaw}」无法识别` : '含税金额为空', ref));
-          if (v.qtyMilli == null || v.qtyMilli <= 0) r.issues.push(add('R_QTY', v.qtyInvalid ? `数量「${v.qtyRaw}」无法识别` : '数量必须大于 0', ref));
-          if (!v.partner) r.issues.push(add('R_PARTNER', '结算对象为空', ref));
-          else if (!PARTNERS.includes(v.partner)) r.issues.push(add('R_PARTNER', `结算对象「${v.partner}」未匹配到合作伙伴`, ref));
-          // 结算代理与结算对象同口径：取值合作伙伴
-          if (!v.agent) r.issues.push(add('R_AGENT', '结算代理为空', ref));
-          else if (!PARTNERS.includes(v.agent)) r.issues.push(add('R_AGENT', `结算代理「${v.agent}」未匹配到合作伙伴`, ref));
-          if (!v.charge || !CHARGE_NAMES.includes(v.charge)) r.issues.push(add('R_CHARGE', v.chargeRaw && !v.charge ? `费用名称「${v.chargeRaw}」未匹配到收费项目` : '费用名称未选择', ref));
-          if (!CURRENCIES.includes(v.currency)) r.issues.push(add('R_CURRENCY', `币种「${v.currency}」无效`, ref));
-          if (v.qtyMilli != null && v.priceMicro != null && v.grossCents != null && Math.abs(Math.round((v.qtyMilli * v.priceMicro) / 1e7) - v.grossCents) > 1) {
-            r.issues.push(add('R_MATH', `数量 × 单价 = ${money(Math.round((v.qtyMilli * v.priceMicro) / 1e7))}，与含税金额 ${money(v.grossCents)} 不一致`, ref));
-          }
-          if (d.order && v.grossCents != null) {
-            const h = HISTORY.find((x) => x.orderNo === d.order.no && x.amountCents === v.grossCents && x.key === r.key);
-            if (h) r.issues.push(add('R_DUP_HISTORY', `该费用已于 ${h.date} 导入（${h.ref}）`, ref));
-          }
-          if (r.key && v.grossCents != null && !isDupFile) {
-            const same = seenKey.get(f.type + '|' + r.key + '|' + v.grossCents);
-            if (same) r.issues.push(add('R_DUP_BATCH', `与${locTextOf(same)}的费用重复（${keyName} + 金额相同）`, ref));
-            else seenKey.set(f.type + '|' + r.key + '|' + v.grossCents, { fileId: f.fileId, sheet: r.sheet, rowNumber: r.rowNumber, rowId: r.rowId, grossCents: v.grossCents });
-          }
+          if (!v.charge || !CHARGE_NAMES.includes(v.charge)) r.issues.push(add('R_CHARGE', `${tag}费用名称未匹配系统收费项目`, ref));
+          if (!v.partner || !PARTNERS.includes(v.partner)) r.issues.push(add('R_PARTNER', `${tag}结算对象为空或未匹配合作伙伴`, ref));
+          // 结算代理与结算对象同口径
+          if (!v.agent || !PARTNERS.includes(v.agent)) r.issues.push(add('R_AGENT', `${tag}结算代理为空或未匹配合作伙伴`, ref));
+          if (v.qtyMilli == null || v.qtyMilli <= 0) r.issues.push(add('R_QTY', `${tag}数量为空或不大于零`, ref));
+          if (v.grossCents == null) r.issues.push(add('R_AMOUNT', `${tag}含税金额为空或无法识别`, ref));
+          if (!v.currency || !CURRENCIES.includes(v.currency)) r.issues.push(add('R_CURRENCY', `${tag}币种为空或未匹配币种`, ref));
         }
       }
     }
 
-    // 费用行状态：文件级或单据级异常覆盖其下全部费用
+    // 费用行状态：文件级或单据级异常覆盖其下全部费用；已删除、已写入的行不参与
     for (const f of S.files) {
       const fBlock = fileReady(f) && f.issues.length > 0;
       for (const d of f.docs) {
         const dBlock = fBlock || d.issues.length > 0;
-        for (const r of allRows(d)) r.status = r.deleted ? 'del' : (dBlock || r.issues.length > 0) ? 'bad' : 'ok';
+        for (const r of allRows(d)) r.status = (r.deleted || r.written) ? 'del' : (dBlock || r.issues.length > 0) ? 'bad' : 'ok';
       }
     }
     // 隐藏过原因的费用行不再异常（已处理或已删除）时清掉记录，下次再异常会重新展开
     for (const id of [...S.hidden.keys()]) { const r = S.idx.row[id]; if (!r || r.status !== 'bad') S.hidden.delete(id); }
 
     S.issues = issues.concat(...S.files.map((f) => f.issues), ...S.files.flatMap((f) => f.docs.map((d) => d.issues)), ...Object.values(S.idx.row).map((r) => r.issues));
-    // 汇总与提交门禁：按整个批次计算，不看当前页签
-    let total = 0, ok = 0, bad = 0, scopeDocs = 0, cny = 0;
+    const blocks = S.issues.filter(issueInScope).length;
+
+    // 汇总与导入门禁（PRD 弱校验）：状态正常的单据可以导入，异常单据不写入；按整个批次计算，不看当前页签
+    let total = 0, ok = 0, bad = 0, cny = 0; const importDocs = []; let importRows = 0;
     for (const f of S.files) {
+      if (!fileReady(f) || f.issues.length) continue;
       for (const d of f.docs) {
-        if (!fileReady(f)) continue;
         const rows = liveRows(d);
         if (!rows.length) continue;
-        scopeDocs++;
+        if (!d.issues.length && rows.every((r) => r.status === 'ok')) { importDocs.push(d.docId); importRows += rows.length; }
         for (const r of rows) { total++; if (r.status === 'ok') ok++; else bad++; cny += r.v.cnyCents || 0; }
       }
     }
-    // 强校验：存在任何异常都不能导入；底部原因只列费用行没有体现的文件级、工作表级问题
-    const open = S.issues.filter(issueInScope);
-    const blocks = open.length;
-    const subjectRows = (it) => (it.rowId ? [rowOf(it.rowId)] : it.docId ? liveRows(docOf(it.docId)) : (fileOf(it.fileId) || { docs: [] }).docs.flatMap((d) => liveRows(d)));
-    // 解析失败、模板无法识别的文件已在上面列出原因，这里不再重复计
-    const extra = open.filter((it) => fileReady(fileOf(it.fileId)) && !subjectRows(it).some((r) => r.status === 'bad')).length;
     const reasons = [];
-    for (const f of S.files) {
-      if (f.status === 'failed') reasons.push(`${fileLabel(f.fileId)}解析失败`);
-      else if (!f.type) reasons.push(`${fileLabel(f.fileId)}模板无法识别`);
-    }
-    if (bad) reasons.push(`异常 ${bad} 条`);
-    if (extra) reasons.push(`异常问题 ${extra} 项`);
-    if (!scopeDocs) reasons.push('没有可导入的费用');
-    S.sum = { blocks, total, ok, bad, scopeDocs, cny, reasons, canSubmit: reasons.length === 0 };
+    for (const f of S.files) if (f.status === 'failed' || !f.type || f.issues.length) reasons.push(`${fileLabel(f.fileId)}存在文件问题`);
+    if (!importDocs.length) reasons.push(bad ? `异常 ${bad} 条` : '没有可导入的费用');
+    S.sum = { blocks, total, ok, bad, scopeDocs: importDocs.length, cny, importDocs, importRows, reasons, warn: importDocs.length && bad ? `另有异常 ${bad} 条不会导入，可继续处理后再导入` : '', canSubmit: importDocs.length > 0 };
   }
-  const scopeDocsOf = () => { const out = []; for (const f of S.files) if (fileReady(f)) for (const d of f.docs) if (docIn(d) && liveRows(d).length) out.push(d); return out; };
+  // 本次可以写入的单据（状态全部正常）
+  const importDocsOf = () => (S.sum.importDocs || []).map(docOf).filter(Boolean);
   // 同一文件内业务编号相同的费用行必须归入同一个单据
   function mergeDocs() {
     for (const f of S.files) {
@@ -1105,10 +1071,12 @@
       next.textContent = '下一步：导入预览';
       next.disabled = S.busy || !S.files.length;
     } else {
+      // 弱校验（PRD）：状态正常的单据可以导入，异常单据不写入
       const m = S.sum;
-      next.textContent = S.busy ? '提交中…' : m.canSubmit ? `确认导入（${m.scopeDocs} 单据 / ${m.total} 条）` : '确认导入';
+      next.textContent = S.busy ? '提交中…' : m.canSubmit ? `确认导入（${m.scopeDocs} 单据 / ${m.importRows} 条）` : '确认导入';
       next.disabled = S.busy || !m.canSubmit;
       if (!m.canSubmit) { note.textContent = m.reasons.join('，') + (m.total ? '，处理后可导入' : ''); note.title = note.textContent; }
+      else if (m.warn) { note.textContent = m.warn; note.title = note.textContent; }
     }
     if (!step2) { renderFiles(); return; }
     renderTabs(); renderSource(); renderRight();
@@ -1120,8 +1088,11 @@
     list.classList.toggle('show', S.files.length > 0);
     S.files.forEach((f, i) => {
       const item = document.createElement('div');
-      item.className = 'file-chip' + (f.status === 'failed' ? ' failed' : '');
-      item.innerHTML = `<span class="file-chip-name" title="${esc(f.name)}">${i + 1}. ${esc(f.name)}</span><button class="bx-mini" type="button" data-act="preview-file" data-target="${f.fileId}">预览</button><button class="file-chip-remove" type="button" data-act="drop-file" data-target="${f.fileId}" aria-label="删除 ${esc(f.name)}">×</button>`;
+      // 有文件级问题的文件（解析失败、重复、缺少必填字段等）标红，悬停显示原因
+      const bad = f.status === 'failed' || (f.issues && f.issues.length > 0);
+      const why = bad ? (f.issues && f.issues.length ? f.issues.map((x) => x.message).join('；') : f.error) : '';
+      item.className = 'file-chip' + (bad ? ' failed' : '');
+      item.innerHTML = `<span class="file-chip-name" title="${esc(f.name)}${why ? '：' + esc(why) : ''}">${i + 1}. ${esc(f.name)}</span><button class="bx-mini" type="button" data-act="preview-file" data-target="${f.fileId}">预览</button><button class="file-chip-remove" type="button" data-act="drop-file" data-target="${f.fileId}" aria-label="删除 ${esc(f.name)}">×</button>`;
       list.appendChild(item);
     });
     $('#bxDemo').style.visibility = S.files.some((f) => f.demo) ? 'hidden' : '';
@@ -1172,6 +1143,10 @@
     });
     return html + '</tbody></table>';
   }
+  // OCR 识别的文件（PDF / JPG / PNG）：左侧先显示原图或 PDF 占位，再显示 OCR 识别结果表
+  const ocrBlock = (f) => (!f.ocr ? '' : (/\.(jpe?g|png)$/i.test(f.name) && f.url
+    ? `<div class="bx-ocr-img"><img src="${f.url}" alt=""></div>`
+    : `<div class="bx-ocr-page"><i>PDF</i>已按文件样式 OCR 识别为${f.type ? TEMPLATES[f.type].label : '未知模板'}</div>`));
   function renderSource() {
     const f = activeFile(); const wrap = $('#bxSource');
     $('#bxSrcName').textContent = f ? `（${f.name}）` : '';
@@ -1179,8 +1154,8 @@
     if (!f) { wrap.innerHTML = '<div class="bx-src-empty">请先选择文件</div>'; return; }
     if (f.status === 'failed' || !f.sheets) { wrap.innerHTML = `<div class="bx-src-empty">文件识别失败<br>${esc(f.error || '无法读取文件内容')}<br>请移除该文件，或换成可读取的文件后重新导入。</div>`; return; }
     if (!f.parsed || !f.parsed.length) { wrap.innerHTML = '<div class="bx-src-empty">请先进入导入预览</div>'; return; }
-    // 全部工作表按源文件顺序上下排列，只保留一个工作表名称条
-    wrap.innerHTML = f.sheets.map((sh, i) => `<div class="bx-sheet-name">${esc(sh.name)}</div>` + sheetHtml(f, i, true)).join('');
+    // 全部工作表按源文件顺序上下排列，只保留一个工作表名称条；OCR 文件先显示原图或 PDF 占位
+    wrap.innerHTML = ocrBlock(f) + f.sheets.map((sh, i) => `<div class="bx-sheet-name">${esc(sh.name)}</div>` + sheetHtml(f, i, true)).join('');
   }
 
   function renderRight() {
@@ -1287,7 +1262,7 @@
       <td>${selectHtml('bx-charge', CHARGE_NAMES, v.charge || v.chargeRaw, false, !!err('charge'))}</td>
       <td>${selectHtml('bx-partner', PARTNERS, v.partner, false, !!err('partner'))}</td>
       <td>${selectHtml('bx-agent', PARTNERS, v.agent, false, !!err('agent'))}</td>
-      <td>${selectHtml('bx-title', PARTNERS, v.invoiceTitle, false)}</td>
+      <td>${selectHtml('bx-title', INVOICE_TITLES, v.invoiceTitle, false)}</td>
       <td>${selectHtml('bx-invoice', YES_NO, v.needInvoice, false)}</td>
       <td>${selectHtml('bx-unit', UNITS, v.unit, false)}</td>
       <td><input class="fee-input bx-qty${err('qty')}" value="${v.qtyMilli == null ? esc(v.qtyRaw || '') : dec(v.qtyMilli, 3)}"></td>
@@ -1409,14 +1384,32 @@
     cur.rows = cur.rows.filter((id) => id !== r.rowId); target.rows.push(r.rowId);
     r.docId = target.docId; r.manual = true;
   }
-  // 导入应付明细只支持编辑和删除，不再新增费用
+  // 导入应付明细只支持编辑和删除，不再新增费用；一份文件的费用行全部删除后，文件从页签和文件列表里移除（PRD 5.3），撤销时放回
   function deleteRows(ids) {
     let n = 0;
-    for (const id of ids) { const r = rowOf(id); if (!r || r.deleted) continue; r.deleted = true; S.checked.delete(id); n++; }
+    for (const id of ids) { const r = rowOf(id); if (!r || r.deleted || r.written) continue; r.deleted = true; S.checked.delete(id); n++; }
     if (!n) return;
     S.sel = null;
+    const removed = removeEmptyFiles();
     validate(); render();
-    toast(`已删除 ${n} 条费用`, { label: '撤销', fn: () => { for (const id of ids) { const r = rowOf(id); if (r) r.deleted = false; } validate(); render(); } });
+    toast(`已删除 ${n} 条费用` + (removed.length ? `，${removed.map((x) => x.f.name).join('、')}已移除` : ''), { label: '撤销', fn: () => {
+      for (const id of ids) { const r = rowOf(id); if (r) r.deleted = false; }
+      // 撤销时把移除的文件放回原来的位置
+      for (const x of removed.slice().sort((a, b) => a.index - b.index)) { S.files.splice(Math.min(x.index, S.files.length), 0, x.f); S.idx.file[x.f.fileId] = x.f; }
+      validate(); render();
+    } });
+  }
+  // 费用行全部删除（或全部已写入）的文件从批次里移除；返回被移除的文件和原来的位置，供撤销
+  function removeEmptyFiles() {
+    const out = [];
+    S.files.slice().forEach((f) => {
+      if (f.status !== 'ready' || !f.docs.length || f.docs.some((d) => liveRows(d).length)) return;
+      const index = fileIdx(f.fileId);
+      S.files.splice(index, 1); delete S.idx.file[f.fileId];
+      out.push({ f, index });
+    });
+    S.activeFile = Math.min(S.activeFile, Math.max(0, S.files.length - 1));
+    return out;
   }
   const checkedRows = () => [...S.checked].map(rowOf).filter((r) => r && !r.deleted && docIn(docOf(r.docId)));
 
@@ -1435,10 +1428,33 @@
     if (pane) { pane.classList.remove('bx-detail-pane'); $('#bxSplit').appendChild(pane); renderBillName(); }
   }
 
-  /* ---------- 文件内容读取：不做 OCR，只解析表格文件里的值（.xlsx 在本机解析） ---------- */
+  /* ---------- 文件内容读取：XLSX 在本机解析；PDF / JPG / PNG 按 PRD 走 OCR，原型里用演示数据模拟识别结果 ---------- */
+  const OCR_TYPES = /\.(pdf|jpe?g|png)$/i;
+  // OCR 模拟：按文件名判断快递 / 客情，识别结果取演示数据的前几行
+  function ocrMock(f) {
+    if (/客情|礼品|kq/i.test(f.name)) return [{ name: 'OCR识别结果', rows: [
+      ['礼品名称', '数量', '单价', '总金额', '开票抬头', '客户名称', '系统单号'],
+      ['清影.松间碧月礼盒', '1', '135', '135', '胡雪岩', '杭州炎沐', 'HCSEHC26081435'],
+      ['桂花藕粉礼盒', '2', '88', '176', '胡雪岩', '宁波远洋', 'HCSEHC26081436'],
+    ] }];
+    return [{ name: 'OCR识别结果', rows: [
+      ['序号', '日期', '运单号码', '计费重量', '应付金额', '系统单号'],
+      ['1', '10-08', 'SF1545845732281', '1.000', '12.00', 'HCSEHC26091371'],
+      ['2', '10-09', 'SF1545845732282', '2.500', '45.00', 'HCSEHC26091372'],
+      ['3', '10-10', 'SF1545845732284', '0.800', '18.00', 'HCSEHC26091373'],
+    ] }];
+  }
   async function loadFile(f) {
     try {
-      if (!/\.xlsx$/i.test(f.name)) throw new Error(/\.xls$/i.test(f.name) ? '暂不支持 .xls，请先另存为 .xlsx 后上传' : '仅支持 XLSX / XLS 文件');
+      if (OCR_TYPES.test(f.name)) {
+        f.ocr = true;
+        f.digest = f.digest || await sha256Hex(await f.file.arrayBuffer());
+        if (/\.(jpe?g|png)$/i.test(f.name)) f.url = URL.createObjectURL(f.file);
+        f.sheets = ocrMock(f);
+        parseModel(f);
+        return;
+      }
+      if (!/\.xlsx$/i.test(f.name)) throw new Error('仅支持 XLSX / PDF / JPG / PNG 文件');
       const buf = await f.file.arrayBuffer();
       f.digest = f.digest || await sha256Hex(buf);
       f.sheets = parseWorkbook(await readZip(buf));
@@ -1463,7 +1479,7 @@
     $('#bxPreviewName').textContent = f.name;
     const body = $('#bxPreviewBody');
     if (f.status === 'failed' || !f.sheets || !f.sheets.length) { body.innerHTML = `<div class="bx-src-empty">${esc(f.error || '文件无法读取')}</div>`; return; }
-    body.innerHTML = f.sheets.map((sh, i) => `<div class="bx-sheet-name">${esc(sh.name)}</div>` + sheetHtml(f, i, false)).join('');
+    body.innerHTML = ocrBlock(f) + f.sheets.map((sh, i) => `<div class="bx-sheet-name">${esc(sh.name)}</div>` + sheetHtml(f, i, false)).join('');
   }
   // 导入应付明细全屏：把右侧明细栏（筛选、操作按钮、可编辑的费用表）整体移入浮窗，可直接编辑；浮窗顶部可切换文件
   function openDetailFull() {
@@ -1563,6 +1579,8 @@
   $('#bxDel').addEventListener('click', () => { deleteRows(checkedRows().map((r) => r.rowId)); });
   $('#bxFloat').addEventListener('click', () => { const f = activeFile(); if (f) openPreview(f.fileId); });
   $('#bxDoneOk').addEventListener('click', finishImport);
+  $('#bxDoneRetry').addEventListener('click', retryImport);
+  $('#bxDoneContinue').addEventListener('click', continueImport);
 
   // 账单名称：可填写，最多 20 个字符；超过框宽（约 10 个字符）时未聚焦状态下滚动展示
   // 对方账单号：每个文件各自一份，互不共用；可填写，最多 20 个字符；超过框宽（约 10 个字符）时未聚焦状态下滚动展示
@@ -1672,7 +1690,7 @@
     const started = Date.now();
     const loading = document.createElement('div');
     loading.className = 'recognize-loading';
-    loading.innerHTML = '<div class="recognize-icon"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 3l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#0c78c9"/></svg></div><strong>解析文件中</strong><div class="recognize-progress"><i></i></div>';
+    loading.innerHTML = '<div class="recognize-icon"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 3l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#0c78c9"/></svg></div><strong>识别文件中</strong><div class="recognize-progress"><i></i></div>';
     $('#bxFoot').style.display = 'none'; $('#bx1').classList.remove('active');
     root.querySelector('.final-modal').appendChild(loading);
     requestAnimationFrame(() => { loading.querySelector('i').style.width = '100%'; });
@@ -1680,33 +1698,44 @@
       await parsePendingFiles();
       // 与单票导入一致：解析动画停留 3 秒后进入导入预览
       await sleep(Math.max(0, 3000 - (Date.now() - started)));
-      S.step = 2; S.activeFile = 0; S.activeSheet = 0; S.sel = null; S.hover = null; S.checked.clear(); S.hidden.clear();
+      validate();
+      // 文件级问题（PRD 5.3）：提示「文件名-规则」，留在第一步，删除或替换文件后再进入预览
+      const badFiles = S.files.filter((f) => f.issues.length);
+      if (badFiles.length) {
+        S.step = 1;
+        const f = badFiles[0];
+        toast(f.name.replace(/\.[^.]+$/, '') + '-' + f.issues.map((i) => i.message).join('；') + (badFiles.length > 1 ? `（共 ${badFiles.length} 份文件有问题，已标红）` : ''));
+        return;
+      }
+      S.step = 2; S.activeFile = 0; S.activeSheet = 0; S.sel = null; S.hover = null; S.checked.clear(); S.hidden.clear(); S.failedDocs = [];
       // 导入应付明细默认只显示异常
       S.docSel.clear(); S.docQuery = ''; S.statusSel = 'bad'; S.msOpen = false;
       resetSplit();
       resetScroll(true);
-      validate();
     } finally {
       // 无论成败都恢复界面
       loading.remove(); $('#bxFoot').style.display = '';
       S.busy = false; render();
     }
   }
-  // 有费用要导入的文件，每个都必须填写自己的对方账单号
-  const importFileIds = () => new Set(scopeDocsOf().map((d) => d.fileId));
+  // 本次要写入的文件，每个都必须填写自己的对方账单号（异常单据不写入，所以不要求）
+  const importFileIds = () => new Set(importDocsOf().map((d) => d.fileId));
   const missingBillFiles = () => S.files.filter((f) => importFileIds().has(f.fileId) && !f.billName.trim());
-  // 确认导入：先校验所有文件的对方账单号，写入后给出成功提示（逐个文件列出编号和对方账单号）
-  async function submit() {
+  // 确认导入（PRD 弱校验）：先校验要写入文件的对方账单号，状态正常的单据逐单写入，异常单据不写入，写入失败的单据可以重试
+  async function submit(retry) {
     if (!S.sum.canSubmit || S.busy || S.done) return;
-    const missing = missingBillFiles();
-    if (missing.length) {
-      for (const f of missing) f.billMissing = true;
-      const first = missing[0];
-      S.activeFile = fileIdx(first.fileId); S.sel = null; S.hover = null; S.checked.clear();
-      render();
-      toast('请填写' + missing.map((f) => fileLabel(f.fileId)).join('、') + '的对方账单号');
-      billName.focus(); renderBillName();
-      return;
+    S.failedDocs = S.failedDocs || [];
+    if (!retry) {
+      const missing = missingBillFiles();
+      if (missing.length) {
+        for (const f of missing) f.billMissing = true;
+        const first = missing[0];
+        S.activeFile = fileIdx(first.fileId); S.sel = null; S.hover = null; S.checked.clear();
+        render();
+        toast('请填写' + missing.map((f) => fileLabel(f.fileId)).join('、') + '的对方账单号');
+        billName.focus(); renderBillName();
+        return;
+      }
     }
     S.busy = true; render();
     try {
@@ -1714,15 +1743,43 @@
       // 落到单据费用列表时赋值创建人和创建时间
       const now = new Date();
       const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-      for (const d of scopeDocsOf()) for (const r of liveRows(d)) { r.creator = CURRENT_USER; r.createTime = stamp; }
-      const ids = importFileIds();
+      const docs = retry ? S.failedDocs.map(docOf).filter(Boolean) : importDocsOf();
+      S.failedDocs = [];
+      // 模拟写入：HCSEHC26091374 第一次写入失败，重试后成功（演示失败重试；只失败一次）
+      for (const d of docs) {
+        if (!retry && d.orderNo === 'HCSEHC26091374' && !S.mockFailed) { S.mockFailed = true; S.failedDocs.push(d.docId); continue; }
+        for (const r of liveRows(d)) { r.creator = CURRENT_USER; r.createTime = stamp; r.written = true; }
+      }
+      // 提示里的文件编号按导入时的顺序；写完再移除已全部写入的文件
+      const ids = new Set(docs.map((d) => d.fileId));
       const lines = S.files.filter((f) => ids.has(f.fileId)).map((f) => `${fileLabel(f.fileId)} 对方账单号为【${f.billName.trim()}】`);
+      validate(); removeEmptyFiles(); validate();
+      const failed = S.failedDocs.map(docOf).filter(Boolean);
+      const text = ['相关单据已成功录入费用，且已生成账单。', ...lines];
+      if (failed.length) text.push(failed.map((d) => `「${d.orderNo}」写入失败：系统繁忙，请重试写入`).join('\n'));
+      if (S.sum.bad) text.push(`另有 ${S.sum.bad} 条费用存在异常，未写入`);
       S.done = true;
-      $('#bxDoneText').textContent = `相关单据已成功录入费用，且已生成账单。\n${lines.join('\n')}`;
+      $('#bxDoneText').textContent = text.join('\n');
+      $('#bxDoneRetry').hidden = !failed.length;
+      $('#bxDoneContinue').hidden = !S.sum.bad;
       $('#bxDoneMask').hidden = false;
     } finally {
       S.busy = false; render();
     }
+  }
+  // 关闭结果提示，留在导入页继续处理异常（分批次导入）
+  function continueImport() {
+    if (S && S.busy) return;
+    $('#bxDoneMask').hidden = true;
+    S.done = false; S.failedDocs = [];
+    render();
+  }
+  // 重试写入失败的单据
+  function retryImport() {
+    if (S && S.busy) return;
+    $('#bxDoneMask').hidden = true;
+    S.done = false;
+    submit(true);
   }
   // 成功提示点【确定】后结束导入，关闭页签回到发起页
   function finishImport() {
@@ -1739,7 +1796,7 @@
     if (S.step !== 2) return;
     // 回到第一步：再次进入预览会重新识别
     for (const f of S.files) { f.docs = []; f.issues = []; f.type = null; if (f.status === 'ready') f.status = 'pending'; }
-    S.idx.doc = {}; S.idx.row = {}; S.checked = new Set(); S.docSel = new Set(); S.sel = null; S.hover = null; S.hidden.clear();
+    S.idx.doc = {}; S.idx.row = {}; S.checked = new Set(); S.docSel = new Set(); S.sel = null; S.hover = null; S.hidden.clear(); S.failedDocs = [];
     S.msOpen = false;
     S.step = 1; render();
   });
