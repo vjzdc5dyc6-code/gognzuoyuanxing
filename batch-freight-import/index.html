@@ -156,14 +156,7 @@
   #batchFlow .bx-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;line-height:18px;white-space:nowrap;vertical-align:middle}
   #batchFlow .bx-badge.block{background:#fdecec;color:#b3261e}
   #batchFlow .bx-badge.ok{background:#e5f7f0;color:#1a7357}
-  /* 第二步：概览（状态只有正常、异常）；异常原因展开在明细的异常行下方，没有【查看问题】下拉 */
-  #batchFlow .bx-overview-wrap{position:relative;flex:0 0 auto}
-  #batchFlow .bx-overview{display:flex;align-items:center;gap:18px;padding:6px 12px;border:1px solid #d9e7f0;border-radius:4px;background:#f4f9fc;font-size:12px;color:#315c75;white-space:nowrap}
-  #batchFlow .bx-stat{white-space:nowrap}
-  #batchFlow .bx-stat b{font-size:16px;color:#1f5979;margin-left:5px}
-  #batchFlow .bx-stat.bad b{color:#b3261e}
-  #batchFlow .bx-sums{margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:700}
-  #batchFlow .bx-sums span{font-weight:400;color:#55697a}
+  /* 第二步：没有概览条（费用条数 / 正常 / 异常 / 本次导入合计）；异常原因展开在明细的异常行下方 */
   /* 第二步：文件页签与左右分栏（默认各占一半） */
   #batchFlow .preview-file-tabs{flex:0 0 auto;display:flex;gap:6px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px solid #dce7ed}
   #batchFlow .preview-file-tab{height:30px;padding:0 14px;border:1px solid #bdd5e2;border-radius:4px;background:#fff;color:#0c78c9;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:6px}
@@ -202,10 +195,8 @@
   /* 第二步：右侧导入预览明细 */
   #batchFlow .bx-ctl{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:12px;font-weight:400;color:#55697a}
   #batchFlow .bx-ctl select{height:26px;border:1px solid #cbdce6;border-radius:3px;background:#fff;color:#315a74;font-size:12px;padding:0 4px}
-  /* 合计条：左侧账单名称（可填写，最多 20 个字符），右侧当前文件合计 */
+  /* 生成账单名称条：只有账单名称输入框（可填写，最多 20 个字符），没有合计 */
   #batchFlow .bx-sum{display:flex;align-items:center;gap:12px;flex:0 0 auto;margin:10px 12px 0;padding:7px 14px;background:#f1f6fb;border:1px solid #d9e7f0;border-radius:4px;font-size:13px;color:#315c75}
-  #batchFlow .bx-sum b{font-size:14px}
-  #batchFlow .bx-sum-total{margin-left:auto;white-space:nowrap}
   #batchFlow .bx-bill{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;flex:0 0 auto}
   #batchFlow .bx-bill-box{position:relative;display:inline-block;width:11em;font-weight:400}
   #batchFlow .bx-bill-box input{display:block;width:100%;height:28px;box-sizing:border-box;border:1px solid #cbdde7;border-radius:3px;padding:0 8px;color:#2a536c;background:#fff;font-size:13px;font-family:inherit}
@@ -451,9 +442,6 @@
     </section>
 
     <section class="fp" id="bx2">
-      <div class="bx-overview-wrap">
-        <div class="bx-overview" id="bxOverview"></div>
-      </div>
       <div class="preview-file-tabs" id="bxTabs"></div>
       <div class="preview-split" id="bxSplit">
         <section class="file-preview-pane">
@@ -478,7 +466,6 @@
           </div>
           <div class="bx-sum" id="bxSum">
             <label class="bx-bill" for="bxBillName">生成账单名称<i class="bx-req" aria-hidden="true">*</i><span class="bx-bill-box"><input id="bxBillName" type="text" maxlength="20" autocomplete="off" required aria-label="生成账单名称" aria-required="true"><span class="bx-bill-run" aria-hidden="true"><i></i></span></span></label>
-            <span class="bx-sum-total">当前文件合计：<b id="bxSumTotal">RMB 0.00</b></span>
           </div>
           <div class="preview-actions"><button class="fm-btn" id="bxBatchEdit" type="button" disabled>批量编辑</button><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button></div>
           <div class="preview-table-scroll" id="bxScroll">
@@ -1118,7 +1105,7 @@
       if (!m.canSubmit) { note.textContent = m.reasons.join('，') + (m.total ? '，处理后可导入' : ''); note.title = note.textContent; }
     }
     if (!step2) { renderFiles(); return; }
-    renderOverview(); renderTabs(); renderSource(); renderRight();
+    renderTabs(); renderSource(); renderRight();
   }
 
   function renderFiles() {
@@ -1136,15 +1123,6 @@
     $('#bxTpls').innerHTML = TEMPLATE_FILES.map((t) => `<span class="bx-tpl"><span class="bx-tpl-name">${esc(t.name)}</span><a class="bx-mini" href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${t.data}" download="${esc(t.name)}">下载</a><button class="bx-mini" type="button" data-tpl="${t.kind}">查看</button></span>`).join('');
   }
 
-  // 概览只有条数和合计；异常原因直接展开在明细里异常行的下方，不再有【查看问题】下拉
-  function renderOverview() {
-    const m = S.sum;
-    const stat = (label, val, cls) => `<span class="bx-stat ${cls || ''}">${esc(label)}<b>${val}</b></span>`;
-    $('#bxOverview').innerHTML = [
-      stat('费用条数', m.total), stat('正常', m.ok), stat('异常', m.bad, m.bad ? 'bad' : ''),
-      `<span class="bx-sums"><span>本次导入合计</span><b>RMB ${money(m.cny)}</b></span>`,
-    ].join('');
-  }
   function renderTabs() {
     const tabs = $('#bxTabs'); tabs.innerHTML = '';
     S.files.forEach((f, i) => {
@@ -1204,9 +1182,6 @@
     $('#bxRightName').textContent = f ? `（${f.name}）` : '';
     renderDocSel(f);
     $('#bxStatusSel').value = S.statusSel;
-    let cur = 0;
-    if (f) for (const d of f.docs) for (const r of liveRows(d)) cur += r.v.cnyCents || 0;
-    $('#bxSumTotal').textContent = `RMB ${money(cur)}`;
     renderBillName();
     renderRows(f);
   }
