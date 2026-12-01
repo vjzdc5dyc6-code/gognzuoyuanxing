@@ -276,12 +276,11 @@
   #batchFlow .bx-ms-opt.hit{background:#e8f4fb}
   #batchFlow .bx-ms-opt input{margin:0;flex:0 0 auto;accent-color:#0c78c9}
   #batchFlow .bx-ms-empty{padding:14px 10px;color:#66798a;font-size:12px;text-align:center}
-  /* 二级浮窗：全屏文件预览、导入预览明细全屏、批量编辑；覆盖整个窗口 */
+  /* 二级浮窗：全屏文件预览、导入预览明细全屏；覆盖整个窗口 */
   #batchFlow .bx-float-mask{position:fixed;inset:0;z-index:120;background:rgba(16,51,73,.28);display:flex;align-items:center;justify-content:center}
   #batchFlow .bx-float-mask[hidden]{display:none}
   #batchFlow .bx-float{background:#fff;border-radius:6px;box-shadow:0 18px 60px rgba(8,51,80,.3);width:560px;max-width:calc(100% - 48px);max-height:calc(100% - 48px);display:flex;flex-direction:column;overflow:hidden}
   #batchFlow .bx-float-full{width:calc(100% - 32px);height:calc(100% - 32px);max-width:none;max-height:none}
-  #batchFlow .bx-float-edit{width:980px}
   /* 导入预览明细全屏：右侧明细（筛选、操作按钮、可编辑的费用表）整体移入浮窗，关闭后移回 */
   #batchFlow .bx-detail-host{display:flex;flex-direction:column;padding:10px 16px 14px}
   #batchFlow .bx-detail-pane{flex:1;min-height:0;border:0;border-radius:0}
@@ -293,14 +292,6 @@
   #batchFlow .bx-file-switch{display:flex;gap:6px;flex:0 0 auto}
   #batchFlow .bx-float-body{flex:1;min-height:0;overflow:auto;padding:14px 16px}
   #batchFlow .bx-float-foot{flex:0 0 auto;display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid #e6eef2;background:#fbfdfe}
-  #batchFlow .bx-be{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
-  #batchFlow .bx-be-item{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border:1px solid #e1ebf1;border-radius:4px;color:#667782}
-  #batchFlow .bx-be-item.on{border-color:#8dc7e4;background:#f4fbfe;color:#315c75}
-  #batchFlow .bx-be-item input[type=checkbox]{width:15px;height:15px;margin:0;flex:0 0 auto;accent-color:#0c78c9;cursor:pointer}
-  #batchFlow .bx-be-item label{flex:0 0 64px;font-size:13px;cursor:pointer}
-  #batchFlow .bx-be-item .bx-be-ctrl{flex:1;min-width:0;height:28px;border:1px solid #cbdde7;border-radius:3px;padding:0 7px;color:#2a536c;font-size:12px;background:#fff}
-  #batchFlow .bx-be-item .bx-be-ctrl:disabled{border-color:#dfe8ee;background:#f7fafb;color:#8a9ba6}
-  #batchFlow .bx-be-count{font-size:12px;color:#5d7284;margin-right:auto}
   /* 识别中 */
   #batchFlow .recognize-loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#315c75}
   #batchFlow .recognize-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e4f4fb;color:#0c78c9;margin-bottom:12px;animation:bxPulse 1.2s infinite}
@@ -467,7 +458,7 @@
           <div class="bx-sum" id="bxSum">
             <label class="bx-bill" for="bxBillName">生成账单名称<i class="bx-req" aria-hidden="true">*</i><span class="bx-bill-box"><input id="bxBillName" type="text" maxlength="20" autocomplete="off" required aria-label="生成账单名称" aria-required="true"><span class="bx-bill-run" aria-hidden="true"><i></i></span></span></label>
           </div>
-          <div class="preview-actions"><button class="fm-btn" id="bxBatchEdit" type="button" disabled>批量编辑</button><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button></div>
+          <div class="preview-actions"><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button></div>
           <div class="preview-table-scroll" id="bxScroll">
             <table class="bx-table" id="bxTable">
               <thead><tr>
@@ -509,14 +500,6 @@
     <div class="bx-float bx-float-full" role="dialog" aria-label="导入预览明细全屏预览">
       <div class="bx-float-head"><span>导入预览明细</span><span class="bx-file-switch" id="bxDetailFiles"></span><small id="bxDetailName"></small><button class="fm-close" type="button" data-close-float aria-label="关闭">×</button></div>
       <div class="bx-float-body bx-detail-host" id="bxDetailHost"></div>
-    </div>
-  </div>
-
-  <div class="bx-float-mask" id="bxEditMask" hidden>
-    <div class="bx-float bx-float-edit" role="dialog" aria-label="批量编辑">
-      <div class="bx-float-head"><span>批量编辑</span><small id="bxEditScope"></small><button class="fm-close" type="button" data-close-float aria-label="关闭">×</button></div>
-      <div class="bx-float-body"><div class="bx-be" id="bxEditFields"></div></div>
-      <div class="bx-float-foot"><span class="bx-be-count" id="bxEditCount"></span><button class="fm-btn" type="button" data-close-float>取消</button><button class="fm-btn primary" id="bxEditApply" type="button">覆盖</button></div>
     </div>
   </div>
 </div>
@@ -1306,7 +1289,7 @@
 
 // ---- js/flow-a.js ----
 
-  /* ================= 交互：提示、定位、编辑、删除、批量编辑、文件预览 ================= */
+  /* ================= 交互：提示、定位、编辑、删除、文件预览 ================= */
   let toastTimer = 0;
   function hideToast() { const el = document.getElementById('bxToast'); if (el) el.classList.remove('show'); }
   // 只用于必要提示；action 可带一个撤销按钮
@@ -1414,83 +1397,9 @@
   }
   const checkedRows = () => [...S.checked].map(rowOf).filter((r) => r && !r.deleted && docIn(docOf(r.docId)));
 
-  /* ---------- 批量编辑：二级浮窗，勾选要覆盖的字段并选择覆盖后的值 ---------- */  const BE_FIELDS = [
-    { key: 'partner', label: '结算对象', kind: 'partner' },
-    { key: 'orderNo', label: '业务编号', kind: 'order' },
-    { key: 'currency', label: '币种', kind: 'currency' },
-    { key: 'taxRateBp', label: '税率', kind: 'tax' },
-    { key: 'rate8', label: '汇率', kind: 'rate' },
-    { key: 'unit', label: '单位', kind: 'unit' },
-    { key: 'invoiceTitle', label: '开票抬头', kind: 'title' },
-    { key: 'settleType', label: '结算类型', kind: 'settle' },
-    { key: 'domForeign', label: '国内国外', kind: 'dom' },
-  ];
-  function beCtrl(kind, value) {
-    const input = (list) => `<input class="bx-be-ctrl" data-kind="${kind}"${list ? ` list="${list}"` : ''} value="${esc(value)}" disabled>`;
-    const opts = (list) => list.map((o) => `<option${o === value ? ' selected' : ''}>${esc(o)}</option>`).join('');
-    // 取值为空时先放一个空选项，避免下拉默认停在第一项而被误覆盖
-    const select = (list) => `<select class="bx-be-ctrl" data-kind="${kind}" disabled>${value ? '' : '<option value="" selected></option>'}${opts(list)}</select>`;
-    if (kind === 'partner') return select(PARTNERS);
-    if (kind === 'order') return select(ORDER_NOS);
-    if (kind === 'title') return input('bxTitles');
-    if (kind === 'currency') return select(CURRENCIES);
-    if (kind === 'tax') return select(TAX_LABELS);
-    if (kind === 'unit') return select(UNITS);
-    if (kind === 'settle') return select(SETTLE_TYPES);
-    if (kind === 'dom') return select(DOMESTIC);
-    return input('');
-  }
-  function openBatchEdit() {
-    const rows = checkedRows(); if (!rows.length) return;
-    S.editIds = rows.map((r) => r.rowId);
-    const common = (get) => { const vals = [...new Set(rows.map(get))]; return vals.length === 1 ? String(vals[0]) : ''; };
-    $('#bxEditFields').innerHTML = BE_FIELDS.map((fd) => {
-      const val = common((r) => (fd.key === 'orderNo' ? docOf(r.docId).orderNo : fd.key === 'taxRateBp' ? taxLabel(r.v.taxRateBp) : fd.key === 'rate8' ? (r.v.rate8 == null ? '' : dec(r.v.rate8, 8)) : r.v[fd.key]));
-      return `<div class="bx-be-item"><input type="checkbox" data-be="${fd.key}" aria-label="覆盖${fd.label}"><label>${fd.label}</label>${beCtrl(fd.kind, val)}</div>`;
-    }).join('');
-    $('#bxEditScope').textContent = [...new Set(rows.map((r) => fileLabel(r.fileId)))].join('、');
-    updateEditCount();
-    $('#bxEditMask').hidden = false;
-  }
-  function updateEditCount() {
-    const items = $$('#bxEditFields .bx-be-item');
-    items.forEach((it) => { const on = it.querySelector('input[type=checkbox]').checked; it.classList.toggle('on', on); it.querySelector('.bx-be-ctrl').disabled = !on; });
-    const n = items.filter((it) => it.querySelector('input[type=checkbox]').checked).length;
-    $('#bxEditApply').disabled = !n;
-    $('#bxEditCount').textContent = `将覆盖 ${S.editIds.length} 条费用的 ${n} 个字段`;
-  }
-  function applyBatchEdit() {
-    const picks = {};
-    $$('#bxEditFields .bx-be-item').forEach((it) => {
-      const key = it.querySelector('input[type=checkbox]').dataset.be;
-      if (it.querySelector('input[type=checkbox]').checked) picks[key] = it.querySelector('.bx-be-ctrl').value;
-    });
-    if (!Object.keys(picks).length) return;
-    const rows = S.editIds.map(rowOf).filter((r) => r && !r.deleted && docIn(docOf(r.docId)));
-    for (const r of rows) {
-      const v = r.v;
-      if ('partner' in picks) {
-        const old = v.partner; v.partner = picks.partner.trim();
-        if (!v.invoiceManual && (!v.invoiceTitle || v.invoiceTitle === old)) v.invoiceTitle = v.partner;
-      }
-      if ('invoiceTitle' in picks) { v.invoiceTitle = picks.invoiceTitle; v.invoiceManual = true; }
-      if ('currency' in picks) { v.currency = picks.currency; recalc(r, 'currency'); }
-      if ('rate8' in picks) { v.rate8 = parseDec(picks.rate8, 8).val; recalc(r, 'rate'); }
-      if ('taxRateBp' in picks) { v.taxRateBp = Math.round(parseFloat(picks.taxRateBp) * 100) || 0; recalc(r, 'taxRate'); }
-      if ('unit' in picks) v.unit = picks.unit;
-      if ('settleType' in picks) v.settleType = picks.settleType;
-      if ('domForeign' in picks) v.domForeign = picks.domForeign;
-      r.manual = true;
-      if ('orderNo' in picks) moveRow(r, picks.orderNo.trim().toUpperCase());
-    }
-    if ('orderNo' in picks) { mergeDocs(); cleanupDocs(); }
-    // 只关闭批量编辑浮窗本身：若是从明细全屏里打开的，全屏保持打开
-    $('#bxEditMask').hidden = true; S.checked.clear(); validate(); render();
-    toast(`已覆盖 ${rows.length} 条费用`);
-  }
   // 关闭全部浮窗；明细全屏关闭时把明细栏放回左右分栏
   function closeFloats() {
-    for (const id of ['bxEditMask', 'bxDetailMask', 'bxPreviewMask', 'bxDoneMask']) $('#' + id).hidden = true;
+    for (const id of ['bxDetailMask', 'bxPreviewMask', 'bxDoneMask']) $('#' + id).hidden = true;
     restoreDetailPane();
   }
   // 只关闭指定的一个浮窗
@@ -1566,8 +1475,8 @@
 
   /* ================= 事件绑定 ================= */
   function syncActionButtons() {
-    const n = checkedRows().length;
-    $('#bxBatchEdit').disabled = !n; $('#bxDel').disabled = !n;
+    // 勾选费用行后只能删除（批量编辑已删除）
+    $('#bxDel').disabled = !checkedRows().length;
   }
   function syncRowChecks() {
     const rows = $$('#bxBody tr.bx-row'); const all = $('#bxAll');
@@ -1636,18 +1545,15 @@
     if (e.key !== 'Escape' || !S) return;
     // 导入成功的提示只能用【确定】结束；Esc 等同于确定
     if (!$('#bxDoneMask').hidden) { finishImport(); return; }
-    // 只关闭最上层的一个浮窗：批量编辑 → 明细全屏 → 文件全屏
-    const open = ['bxPreviewMask', 'bxDetailMask', 'bxEditMask'].map((id) => $('#' + id)).filter((m) => !m.hidden);
+    // 只关闭最上层的一个浮窗：明细全屏 → 文件全屏
+    const open = ['bxPreviewMask', 'bxDetailMask'].map((id) => $('#' + id)).filter((m) => !m.hidden);
     if (open.length) closeFloat(open[open.length - 1]);
     else if (S.msOpen) { S.msOpen = false; render(); }
   });
 
   $('#bxMaxDetail').addEventListener('click', openDetailFull);
-  $('#bxBatchEdit').addEventListener('click', openBatchEdit);
   $('#bxDel').addEventListener('click', () => { deleteRows(checkedRows().map((r) => r.rowId)); });
   $('#bxFloat').addEventListener('click', () => { const f = activeFile(); if (f) openPreview(f.fileId); });
-  $('#bxEditFields').addEventListener('change', (e) => { if (e.target.matches('input[type=checkbox]')) updateEditCount(); });
-  $('#bxEditApply').addEventListener('click', applyBatchEdit);
   $('#bxDoneOk').addEventListener('click', finishImport);
 
   // 账单名称：可填写，最多 20 个字符；超过框宽（约 10 个字符）时未聚焦状态下滚动展示
