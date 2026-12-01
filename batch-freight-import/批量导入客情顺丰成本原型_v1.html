@@ -115,9 +115,6 @@
   #batchFlow .fs.active,#batchFlow .fs.done{color:#0c78c9;font-weight:700}
   #batchFlow .fs.active .n,#batchFlow .fs.done .n{background:#0c78c9;color:#fff}
   #batchFlow .fl{height:1px;background:#cfdde5;flex:0 1 220px;margin:0 14px}
-  #batchFlow .bx-foot-note{margin-right:12px;font-size:12px;color:#b3261e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
-  #batchFlow .bx-foot-note.ok{color:#1a7357}
-  #batchFlow .bx-foot-note:empty{display:none}
   /* 第一步：选择文件 */
   #batchFlow .upload-final{height:220px;border:1px dashed #74b8df;background:#f5fbfe;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center}
   #batchFlow .upload-final.drag{background:#e2f5fd;border-color:#0c78c9;box-shadow:inset 0 0 0 2px #b6def0}
@@ -141,11 +138,6 @@
   #batchFlow .bx-empty.reason>div{justify-content:flex-start;padding:12px 12px 12px 50px;text-align:left}
   #batchFlow .bx-demo{flex:0 0 auto;height:28px;padding:0 10px;border:0;background:transparent;color:#0c78c9;font-size:12px;cursor:pointer}
   /* 第一步：导入模板下载与查看 */
-  #batchFlow .bx-tpls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex:0 0 auto;margin-top:12px;font-size:13px;color:#315c75}
-  #batchFlow .bx-tpls-label{font-weight:700}
-  #batchFlow .bx-tpls-list{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-  #batchFlow .bx-tpl{display:inline-flex;align-items:center;gap:8px}
-  #batchFlow .bx-tpl-name{color:#2a536c}
   #batchFlow a.bx-mini{display:inline-flex;align-items:center;text-decoration:none}
   /* 通用小件 */
   #batchFlow .bx-mini{height:24px;padding:0 9px;border:1px solid #bdd5e2;border-radius:3px;background:#fff;color:#0c78c9;font-size:12px;white-space:nowrap;cursor:pointer}
@@ -200,22 +192,9 @@
   /* 第二步：右侧导入应付明细 */
   #batchFlow .bx-ctl{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:12px;font-weight:400;color:#55697a}
   #batchFlow .bx-ctl select{height:26px;border:1px solid #cbdce6;border-radius:3px;background:#fff;color:#315a74;font-size:12px;padding:0 4px}
-  /* 对方账单号条：只有账单名称输入框（可填写，最多 20 个字符），没有合计 */
-  #batchFlow .bx-sum{display:flex;align-items:center;gap:12px;flex:0 0 auto;margin:10px 12px 0;padding:7px 14px;background:#f1f6fb;border:1px solid #d9e7f0;border-radius:4px;font-size:13px;color:#315c75}
-  #batchFlow .bx-bill{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;flex:0 0 auto}
-  #batchFlow .bx-bill-box{position:relative;display:inline-block;width:11em;font-weight:400}
-  #batchFlow .bx-bill-box input{display:block;width:100%;height:28px;box-sizing:border-box;border:1px solid #cbdde7;border-radius:3px;padding:0 8px;color:#2a536c;background:#fff;font-size:13px;font-family:inherit}
-  #batchFlow .bx-bill-box input:focus{outline:none;border-color:#66b5dd}
-  #batchFlow .bx-bill-box input.err{border-color:#ef7277;background:#fff5f5}
   /* 必填星号紧贴标签文字 */
-  #batchFlow .bx-req{font-style:normal;color:#b3261e;margin-left:-6px}
   /* 未聚焦且内容超过框宽（约 10 个字符）时，用滚动条带展示完整名称；点击条带回到输入框 */
-  #batchFlow .bx-bill-run{position:absolute;inset:0;display:none;align-items:center;overflow:hidden;padding:0 8px;border:1px solid #cbdde7;border-radius:3px;background:#fff;color:#2a536c;font-size:13px;white-space:nowrap;cursor:text}
-  #batchFlow .bx-bill-run.on{display:flex}
   /* 滚到末尾停一下再滑回起点，循环时没有跳变 */
-  #batchFlow .bx-bill-run i{display:inline-block;font-style:normal;animation:bxRun 7s ease-in-out infinite}
-  @keyframes bxRun{0%,12%{transform:translateX(0)}45%,60%{transform:translateX(calc(-1 * var(--bx-run,0px)))}92%,100%{transform:translateX(0)}}
-  @media (prefers-reduced-motion:reduce){#batchFlow .bx-bill-run i{animation:none}}
   #batchFlow .preview-actions{display:flex;gap:8px;flex:0 0 auto;padding:0 12px;margin-top:8px}
   #batchFlow .preview-actions .fm-btn{height:30px;padding:0 14px}
   #batchFlow .preview-table-scroll{flex:1;min-height:0;margin:8px 12px 12px;border:1px solid #e1ebf1;border-radius:3px;overflow:auto}
@@ -300,10 +279,21 @@
   #batchFlow .bx-float-head .fm-close{font-size:22px}
   #batchFlow .bx-file-switch{display:flex;gap:6px;flex:0 0 auto}
   #batchFlow .bx-float-body{flex:1;min-height:0;overflow:auto;padding:14px 16px}
-  #batchFlow .bx-float-foot{flex:0 0 auto;display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid #e6eef2;background:#fbfdfe}
-  /* 导入结果：按需显示【继续处理异常】【重试写入】；【继续处理异常】靠左 */
-  #batchFlow .bx-float-foot [hidden]{display:none}
-  #batchFlow .bx-float-foot #bxDoneContinue{margin-right:auto}
+  /* 第三页 导入结果：已成功导入的费用明细 + 异常（未导入）的费用明细，各一张只读表 */
+  #batchFlow .bx-result{flex:1;min-height:0;overflow:auto;padding:4px 4px 12px}
+  #batchFlow .bx-result-sec{margin-top:14px}
+  #batchFlow .bx-result-title{display:flex;align-items:center;gap:8px;margin:0 0 8px 12px;font-size:14px;font-weight:700;color:#214e6f}
+  #batchFlow .bx-result-title b{color:#1f5979}
+  #batchFlow .bx-result-title.bad b{color:#b3261e}
+  #batchFlow .bx-rt{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;min-width:1100px;table-layout:fixed}
+  #batchFlow .bx-rt th,#batchFlow .bx-rt td{height:34px;padding:0 8px;border-right:1px solid #f0f4f7;border-bottom:1px solid #ebf0f3;white-space:nowrap;background:#fff;overflow:hidden;text-overflow:ellipsis;color:#2a536c}
+  #batchFlow .bx-rt th{height:32px;background:#eef5f8;color:#506c7d;font-weight:600;text-align:left}
+  #batchFlow .bx-rt td.num{text-align:right;font-variant-numeric:tabular-nums}
+  #batchFlow .bx-rt td.why{white-space:normal;line-height:18px}
+  #batchFlow .bx-rt td.why .bx-badge{margin-right:6px}
+  #batchFlow .bx-rt tr.bad td{background:#fffaf0}
+  #batchFlow .bx-rt .bx-empty{text-align:center;color:#5b6f80;height:80px}
+
   /* 识别中 */
   #batchFlow .recognize-loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#315c75}
   #batchFlow .recognize-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e4f4fb;color:#0c78c9;margin-bottom:12px;animation:bxPulse 1.2s infinite}
@@ -312,8 +302,6 @@
   #batchFlow .recognize-progress i{display:block;width:0;height:100%;background:#0c78c9;border-radius:8px;transition:width 3s linear}
   @keyframes bxPulse{50%{transform:scale(1.08);opacity:.7}}
   /* 确认导入后的成功提示 */
-  #batchFlow .bx-float-done{width:460px}
-  #batchFlow .bx-done-text{padding:28px 24px 10px;font-size:14px;line-height:1.9;color:#315c75;white-space:pre-line}
   /* 提示气泡：只用于必要提示 */
   .bx-toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(8px);background:#244f6b;color:#fff;border-radius:4px;padding:9px 16px;box-shadow:0 8px 24px rgba(16,67,102,.2);opacity:0;pointer-events:none;transition:.2s;z-index:200;font-size:13px;display:flex;align-items:center;gap:14px;font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
   .bx-toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
@@ -426,7 +414,7 @@
 
     <!-- 成本导入页签：点击销售查询工具栏的【成本导入】时新增页签并打开，导入界面由分文件拼入 -->
     <section class="lp-page" data-page="ai-import"><div id="batchFlow" aria-hidden="true">
-  <div class="final-modal" role="dialog" aria-label="AI批量导入费用">
+  <div class="final-modal" role="dialog" aria-label="成本导入">
     <div class="fm-head">成本导入<button class="fm-close" id="bxClose" type="button" aria-label="关闭">×</button></div>
 
     <section class="fp active" id="bx1">
@@ -437,7 +425,6 @@
         <label class="fm-btn primary" for="bxFile">选择文件</label>
         <input id="bxFile" type="file" accept=".xlsx,.pdf,.jpg,.jpeg,.png" multiple hidden>
       </div>
-      <div class="bx-tpls"><span class="bx-tpls-label">导入模板</span><span class="bx-tpls-list" id="bxTpls"></span></div>
       <div class="bx-files">
         <div class="file-final" id="bxFiles"></div>
         <button class="bx-demo" id="bxDemo" type="button">载入演示文件</button>
@@ -454,7 +441,7 @@
         <button class="preview-drawer-toggle" id="bxToggle" type="button" aria-label="拖动调整左右宽度" title="拖动调整左右宽度"></button>
         <section class="import-preview-pane">
           <div class="preview-pane-title">
-            <span>导入应付明细 <small id="bxRightName"></small></span>
+            <span>成本导入明细 <small id="bxRightName"></small></span>
             <span class="bx-ctl"><span>单据</span>
               <span class="bx-ms" id="bxDocSel">
                 <button class="bx-ms-btn" type="button" aria-label="单据筛选">全部单据</button>
@@ -466,9 +453,6 @@
               </span>
             </span>
             <span class="bx-ctl">状态 <select id="bxStatusSel" aria-label="状态筛选"><option value="all">全部</option><option value="ok">正常</option><option value="bad" selected>异常</option></select></span><button class="bx-mini" id="bxMaxDetail" type="button">全屏预览</button>
-          </div>
-          <div class="bx-sum" id="bxSum">
-            <label class="bx-bill" for="bxBillName">对方账单号<i class="bx-req" aria-hidden="true">*</i><span class="bx-bill-box"><input id="bxBillName" type="text" maxlength="20" autocomplete="off" required aria-label="对方账单号" aria-required="true"><span class="bx-bill-run" aria-hidden="true"><i></i></span></span></label>
           </div>
           <div class="preview-actions"><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button></div>
           <div class="preview-table-scroll" id="bxScroll">
@@ -484,18 +468,15 @@
       </div>
     </section>
 
+    <section class="fp" id="bx3">
+      <div class="bx-result" id="bxResult"></div>
+    </section>
+
     <div class="fm-foot" id="bxFoot">
-      <div class="fm-steps"><div class="fs active" id="bxs1"><span class="n">1</span>导入文件</div><div class="fl"></div><div class="fs" id="bxs2"><span class="n">2</span>导入预览</div></div>
-      <span class="bx-foot-note" id="bxNote"></span>
+      <div class="fm-steps"><div class="fs active" id="bxs1"><span class="n">1</span>导入文件</div><div class="fl"></div><div class="fs" id="bxs2"><span class="n">2</span>导入预览</div><div class="fl"></div><div class="fs" id="bxs3"><span class="n">3</span>导入结果</div></div>
       <button class="fm-btn" id="bxBack" type="button" style="display:none">上一步</button>
       <button class="fm-btn primary" id="bxNext" type="button">下一步：导入预览</button>
-    </div>
-  </div>
-
-  <div class="bx-float-mask" id="bxDoneMask" hidden>
-    <div class="bx-float bx-float-done" role="alertdialog" aria-label="导入结果">
-      <div class="bx-done-text" id="bxDoneText"></div>
-      <div class="bx-float-foot"><button class="fm-btn" id="bxDoneContinue" type="button" hidden>继续处理异常</button><button class="fm-btn" id="bxDoneRetry" type="button" hidden>重试写入</button><button class="fm-btn primary" id="bxDoneOk" type="button">确定</button></div>
+      <button class="fm-btn primary" id="bxFinish" type="button" style="display:none">完成</button>
     </div>
   </div>
 
@@ -507,8 +488,8 @@
   </div>
 
   <div class="bx-float-mask" id="bxDetailMask" hidden>
-    <div class="bx-float bx-float-full" role="dialog" aria-label="导入应付明细全屏预览">
-      <div class="bx-float-head"><span>导入应付明细</span><span class="bx-file-switch" id="bxDetailFiles"></span><small id="bxDetailName"></small><button class="fm-close" type="button" data-close-float aria-label="关闭">×</button></div>
+    <div class="bx-float bx-float-full" role="dialog" aria-label="成本导入明细全屏预览">
+      <div class="bx-float-head"><span>成本导入明细</span><span class="bx-file-switch" id="bxDetailFiles"></span><small id="bxDetailName"></small><button class="fm-close" type="button" data-close-float aria-label="关闭">×</button></div>
       <div class="bx-float-body bx-detail-host" id="bxDetailHost"></div>
     </div>
   </div>
@@ -681,11 +662,6 @@
     { name: '顺丰费用_2026-10账单.xlsx', digest: 'demo-sf-2026-10-a', sheets: [SF_SHEET] },
     { name: '客情录入_知味观.xlsx', digest: 'demo-kq-zhiweiguan', sheets: [KQ_SHEET] },
   ];
-  // 提供给用户下载的导入模板：xlsx 文件在构建时以 base64 嵌入占位符
-  const TEMPLATE_FILES = [
-    { kind: 'kq', name: '客情费用录入模板.xlsx', data: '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' },
-    { kind: 'sf', name: '快递费用录入模板.xlsx', data: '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' },
-  ];
 
   /* ================= 数值解析与金额换算：全部用定点整数 ================= */
   function parseAmount(text) {
@@ -743,14 +719,14 @@
     return {
       id: 'B' + Date.now().toString(36).toUpperCase(), files: [], idx: { file: {}, doc: {}, row: {} },
       seq: { f: 0, d: 0, r: 0, i: 0 }, step: 1, activeFile: 0, activeSheet: 0, hover: null, fromPage: 'sale',
-      // 导入应付明细默认只看异常；异常行的原因默认展开，hidden 记录点红点隐藏的费用行（值是当时的原因摘要，原因变了会重新展开）
+      // 成本导入明细默认只看异常；异常行的原因默认展开，hidden 记录点红点隐藏的费用行（值是当时的原因摘要，原因变了会重新展开）
       sel: null, hidden: new Map(), checked: new Set(), docSel: new Set(), docQuery: '', statusSel: 'bad', msOpen: false,
       issues: [], sum: null, busy: false, done: false, srcIdx: {},
     };
   }
   // 每个文件各自一份对方账单号（互相隔离），由用户分别填写
   function addFile(entry) {
-    const f = Object.assign({ fileId: 'F' + (++S.seq.f), status: 'pending', type: null, error: '', sheets: null, parsed: null, docs: [], issues: [], digest: null, file: null, url: '', billName: '', billMissing: false }, entry);
+    const f = Object.assign({ fileId: 'F' + (++S.seq.f), status: 'pending', type: null, error: '', sheets: null, parsed: null, docs: [], issues: [], digest: null, file: null, url: '' }, entry);
     S.files.push(f); S.idx.file[f.fileId] = f;
     return f;
   }
@@ -908,7 +884,7 @@
         deriveFromGross(v);
         const r = {
           rowId: 'R' + (++S.seq.r), docId: d.docId, fileId: f.fileId, sheet: p.name, sheetIdx, rowNumber: it.rowNumber,
-          v, key: it.key, manual: false, deleted: false, issues: [], sig: '', origGross: v.grossCents,
+          v, key: it.key, manual: false, deleted: false, written: false, writeFailed: false, issues: [], sig: '', origGross: v.grossCents, fileName: f.name,
           status: 'ok', creator: '', createTime: '',
         };
         r.sig = sigOf(r);
@@ -1000,12 +976,18 @@
       }
     }
 
-    // 费用行状态：文件级或单据级异常覆盖其下全部费用；已删除、已写入的行不参与
+    // 费用行状态：文件级或单据级异常覆盖其下全部费用；已删除、已写入的行不参与；写入失败的行按异常显示（不用编辑，重试写入即可）
     for (const f of S.files) {
       const fBlock = fileReady(f) && f.issues.length > 0;
       for (const d of f.docs) {
         const dBlock = fBlock || d.issues.length > 0;
-        for (const r of allRows(d)) r.status = (r.deleted || r.written) ? 'del' : (dBlock || r.issues.length > 0) ? 'bad' : 'ok';
+        for (const r of allRows(d)) {
+          // clean：校验通过（不含写入失败），这类单据可以写入或重试写入
+          r.clean = !dBlock && r.issues.length === 0;
+          if (r.deleted || r.written) r.status = 'del';
+          else if (r.writeFailed) { r.status = 'bad'; r.issues.push(add('W_FAIL', `「${d.orderNo || ''}」费用项写入失败，无需编辑请重试写入`, { fileId: f.fileId, docId: d.docId, rowId: r.rowId })); }
+          else r.status = r.clean ? 'ok' : 'bad';
+        }
       }
     }
     // 隐藏过原因的费用行不再异常（已处理或已删除）时清掉记录，下次再异常会重新展开
@@ -1014,23 +996,22 @@
     S.issues = issues.concat(...S.files.map((f) => f.issues), ...S.files.flatMap((f) => f.docs.map((d) => d.issues)), ...Object.values(S.idx.row).map((r) => r.issues));
     const blocks = S.issues.filter(issueInScope).length;
 
-    // 汇总与导入门禁（PRD 弱校验）：状态正常的单据可以导入，异常单据不写入；按整个批次计算，不看当前页签
-    let total = 0, ok = 0, bad = 0, cny = 0; const importDocs = []; let importRows = 0;
+    // 汇总与导入门禁（PRD 弱校验）：校验通过的单据可以写入（含写入失败待重试的），校验异常的不写入；按整个批次计算，不看当前页签
+    let total = 0, ok = 0, bad = 0, cny = 0, written = 0, failed = 0; const importDocs = []; let importRows = 0;
+    for (const id in S.idx.row) if (S.idx.row[id].written) written++;
     for (const f of S.files) {
       if (!fileReady(f) || f.issues.length) continue;
       for (const d of f.docs) {
         const rows = liveRows(d);
         if (!rows.length) continue;
-        if (!d.issues.length && rows.every((r) => r.status === 'ok')) { importDocs.push(d.docId); importRows += rows.length; }
-        for (const r of rows) { total++; if (r.status === 'ok') ok++; else bad++; cny += r.v.cnyCents || 0; }
+        if (!d.issues.length && rows.every((r) => r.clean)) { importDocs.push(d.docId); importRows += rows.length; }
+        for (const r of rows) { total++; if (r.status === 'ok') ok++; else bad++; if (r.writeFailed) failed++; cny += r.v.cnyCents || 0; }
       }
     }
-    const reasons = [];
-    for (const f of S.files) if (f.status === 'failed' || !f.type || f.issues.length) reasons.push(`${fileLabel(f.fileId)}存在文件问题`);
-    if (!importDocs.length) reasons.push(bad ? `异常 ${bad} 条` : '没有可导入的费用');
-    S.sum = { blocks, total, ok, bad, scopeDocs: importDocs.length, cny, importDocs, importRows, reasons, warn: importDocs.length && bad ? `另有异常 ${bad} 条不会导入，可继续处理后再导入` : '', canSubmit: importDocs.length > 0 };
+    // canSubmit：还有未写入的费用就可以点【确认导入】（没有可写入的行时也会进入导入结果页看异常）
+    S.sum = { blocks, total, ok, bad, cny, written, failed, scopeDocs: importDocs.length, importDocs, importRows, canSubmit: total > 0 };
   }
-  // 本次可以写入的单据（状态全部正常）
+  // 本次可以写入的单据（校验全部通过）
   const importDocsOf = () => (S.sum.importDocs || []).map(docOf).filter(Boolean);
   // 同一文件内业务编号相同的费用行必须归入同一个单据
   function mergeDocs() {
@@ -1060,25 +1041,25 @@
 
   function render() {
     if (!S) return;
-    const step2 = S.step === 2;
-    $('#bxs1').classList.toggle('active', !step2); $('#bxs1').classList.toggle('done', step2);
-    $('#bxs2').classList.toggle('active', step2);
-    $('#bx1').classList.toggle('active', !step2); $('#bx2').classList.toggle('active', step2);
-    $('#bxBack').style.display = step2 ? 'inline-flex' : 'none';
-    const next = $('#bxNext'); const note = $('#bxNote');
-    note.className = 'bx-foot-note'; note.textContent = '';
-    if (!step2) {
+    const step = S.step;
+    $('#bxs1').classList.toggle('active', step === 1); $('#bxs1').classList.toggle('done', step > 1);
+    $('#bxs2').classList.toggle('active', step === 2); $('#bxs2').classList.toggle('done', step > 2);
+    $('#bxs3').classList.toggle('active', step === 3);
+    $('#bx1').classList.toggle('active', step === 1); $('#bx2').classList.toggle('active', step === 2); $('#bx3').classList.toggle('active', step === 3);
+    $('#bxBack').style.display = step > 1 ? 'inline-flex' : 'none';
+    $('#bxFinish').style.display = step === 3 ? 'inline-flex' : 'none';
+    const next = $('#bxNext');
+    if (step === 1) {
       next.textContent = '下一步：导入预览';
       next.disabled = S.busy || !S.files.length;
     } else {
-      // 弱校验（PRD）：状态正常的单据可以导入，异常单据不写入
+      // 弱校验（PRD）：校验通过的单据写入；还有未写入的费用就能点【确认导入】，没有可写入的行时也会进入导入结果页
       const m = S.sum;
-      next.textContent = S.busy ? '提交中…' : m.canSubmit ? `确认导入（${m.scopeDocs} 单据 / ${m.importRows} 条）` : '确认导入';
+      next.textContent = S.busy ? '提交中…' : m.importRows ? `确认导入（${m.scopeDocs} 单据 / ${m.importRows} 条）` : '确认导入';
       next.disabled = S.busy || !m.canSubmit;
-      if (!m.canSubmit) { note.textContent = m.reasons.join('，') + (m.total ? '，处理后可导入' : ''); note.title = note.textContent; }
-      else if (m.warn) { note.textContent = m.warn; note.title = note.textContent; }
     }
-    if (!step2) { renderFiles(); return; }
+    if (step === 1) { renderFiles(); return; }
+    if (step === 3) { renderResult(); return; }
     renderTabs(); renderSource(); renderRight();
   }
 
@@ -1096,8 +1077,28 @@
       list.appendChild(item);
     });
     $('#bxDemo').style.visibility = S.files.some((f) => f.demo) ? 'hidden' : '';
-    // 导入模板：每个模板只提供下载（【查看】按钮已删除）
-    $('#bxTpls').innerHTML = TEMPLATE_FILES.map((t) => `<span class="bx-tpl"><span class="bx-tpl-name">${esc(t.name)}</span><a class="bx-mini" href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${t.data}" download="${esc(t.name)}">下载</a></span>`).join('');
+  }
+
+  // 第三页 导入结果：上面是已成功导入的费用明细，下面是异常（未导入）的费用明细和原因
+  // 写入失败的行也在异常里，原因为「业务编号」费用项写入失败，无需编辑请重试写入
+  const RESULT_HEADS = ['文件', '业务编号', '费用名称', '结算对象', '数量', '单价', '含税金额', '币种'];
+  const RESULT_COLS = [220, 150, 110, 140, 70, 100, 100, 60];
+  const resultRow = (r, why) => {
+    const d = docOf(r.docId); const v = r.v;
+    return `<tr${why ? ' class="bad"' : ''}><td title="${esc(r.fileName || '')}">${esc(r.fileName || '')}</td><td>${esc(d ? d.orderNo : '')}</td><td>${esc(v.charge)}</td><td>${esc(v.partner)}</td><td class="num">${v.qtyMilli == null ? '' : dec(v.qtyMilli, 3)}</td><td class="num">${v.priceMicro == null ? '' : dec(v.priceMicro, 6)}</td><td class="num">${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}</td><td>${esc(v.currency)}</td>${why ? `<td class="why">${badgeOf()}${esc(why)}</td>` : `<td>${esc(v.remark || '')}</td>`}</tr>`;
+  };
+  const resultTable = (list, withWhy) => (list.length
+    ? `<table class="bx-rt"><colgroup>${(withWhy ? [...RESULT_COLS, 0] : [...RESULT_COLS, 220]).map((w) => (w ? `<col style="width:${w}px">` : '')).join('')}</colgroup><thead><tr>${(withWhy ? [...RESULT_HEADS, '异常原因'] : [...RESULT_HEADS, '备注']).map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${list.map((r) => resultRow(r, withWhy ? issuesOfRow(r).map((it) => it.message).join('；') : '')).join('')}</tbody></table>`
+    : '<div class="bx-empty">暂无</div>');
+  function renderResult() {
+    // 已写入的行（含已从页签移除的文件里的行）和未写入的异常行；按文件、工作表、行号排序
+    const orderOf = (fileId) => { const i = fileIdx(fileId); return i < 0 ? 1000 + Number(String(fileId).slice(1)) : i; };
+    const rows = Object.values(S.idx.row).filter((r) => r.written || (!r.deleted && r.status === 'bad'));
+    rows.sort((a, b) => orderOf(a.fileId) - orderOf(b.fileId) || a.sheetIdx - b.sheetIdx || a.rowNumber - b.rowNumber);
+    const okRows = rows.filter((r) => r.written); const badRows = rows.filter((r) => !r.written);
+    $('#bxResult').innerHTML =
+      `<div class="bx-result-sec"><div class="bx-result-title">已成功导入的费用明细<b>${okRows.length} 条</b></div>${resultTable(okRows, false)}</div>` +
+      `<div class="bx-result-sec"><div class="bx-result-title bad">异常的费用明细（未导入）<b>${badRows.length} 条</b></div>${resultTable(badRows, true)}</div>`;
   }
 
   function renderTabs() {
@@ -1163,29 +1164,7 @@
     $('#bxRightName').textContent = f ? `（${f.name}）` : '';
     renderDocSel(f);
     $('#bxStatusSel').value = S.statusSel;
-    renderBillName();
     renderRows(f);
-  }
-  // 对方账单号：每个文件各自一份，切换文件时输入框跟着切换；未聚焦且内容超过框宽（约 10 个字符）时，用滚动条带展示完整名称；点击条带回到输入框
-  let billCtx = null;
-  function renderBillName() {
-    const input = $('#bxBillName'); const run = $('.bx-bill-run');
-    const f = activeFile(); const name = f ? f.billName : '';
-    if (document.activeElement !== input && input.value !== name) input.value = name;
-    // 确认导入时发现没填的文件，输入框标红直到填写
-    input.classList.toggle('err', !!(f && f.billMissing && !name.trim()));
-    // 输入框里文字的宽度不会反映在 scrollWidth 上，按输入框的字体实测文字宽度
-    const cs = getComputedStyle(input);
-    billCtx = billCtx || document.createElement('canvas').getContext('2d');
-    billCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    const textW = billCtx.measureText(input.value).width;
-    const inner = input.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const on = !!input.value && document.activeElement !== input && textW > inner + 1;
-    run.classList.toggle('on', on);
-    if (on) {
-      run.querySelector('i').textContent = input.value;
-      run.style.setProperty('--bx-run', Math.ceil(textW - inner + 8) + 'px');
-    }
   }
   // 单据筛选：只显示单号；输入即模糊匹配，完全相同的单号排在最前（精准）
   function renderDocSel(f) {
@@ -1220,7 +1199,8 @@
     let prevDoc = null;
     for (const d of (f && fileReady(f) ? f.docs : [])) {
       if (S.docSel.size && !S.docSel.has(d.docId)) continue;
-      const rows = allRows(d).filter((r) => !r.deleted && (view === 'all' || r.status === view));
+      // 已删除、已写入的费用行不再显示
+      const rows = allRows(d).filter((r) => !r.deleted && !r.written && (view === 'all' || r.status === view));
       for (const r of rows) {
         const line = feeRow(r, d);
         // 没有单据汇总行，用一条分隔线标出单据之间的边界
@@ -1384,7 +1364,7 @@
     cur.rows = cur.rows.filter((id) => id !== r.rowId); target.rows.push(r.rowId);
     r.docId = target.docId; r.manual = true;
   }
-  // 导入应付明细只支持编辑和删除，不再新增费用；一份文件的费用行全部删除后，文件从页签和文件列表里移除（PRD 5.3），撤销时放回
+  // 成本导入明细只支持编辑和删除，不再新增费用；一份文件的费用行全部删除后，文件从页签和文件列表里移除（PRD 5.3），撤销时放回
   function deleteRows(ids) {
     let n = 0;
     for (const id of ids) { const r = rowOf(id); if (!r || r.deleted || r.written) continue; r.deleted = true; S.checked.delete(id); n++; }
@@ -1415,7 +1395,7 @@
 
   // 关闭全部浮窗；明细全屏关闭时把明细栏放回左右分栏
   function closeFloats() {
-    for (const id of ['bxDetailMask', 'bxPreviewMask', 'bxDoneMask']) $('#' + id).hidden = true;
+    for (const id of ['bxDetailMask', 'bxPreviewMask']) $('#' + id).hidden = true;
     restoreDetailPane();
   }
   // 只关闭指定的一个浮窗
@@ -1425,7 +1405,7 @@
   }
   function restoreDetailPane() {
     const pane = $('#bxDetailHost .import-preview-pane');
-    if (pane) { pane.classList.remove('bx-detail-pane'); $('#bxSplit').appendChild(pane); renderBillName(); }
+    if (pane) { pane.classList.remove('bx-detail-pane'); $('#bxSplit').appendChild(pane); }
   }
 
   /* ---------- 文件内容读取：XLSX 在本机解析；PDF / JPG / PNG 按 PRD 走 OCR，原型里用演示数据模拟识别结果 ---------- */
@@ -1481,11 +1461,11 @@
     if (f.status === 'failed' || !f.sheets || !f.sheets.length) { body.innerHTML = `<div class="bx-src-empty">${esc(f.error || '文件无法读取')}</div>`; return; }
     body.innerHTML = ocrBlock(f) + f.sheets.map((sh, i) => `<div class="bx-sheet-name">${esc(sh.name)}</div>` + sheetHtml(f, i, false)).join('');
   }
-  // 导入应付明细全屏：把右侧明细栏（筛选、操作按钮、可编辑的费用表）整体移入浮窗，可直接编辑；浮窗顶部可切换文件
+  // 成本导入明细全屏：把右侧明细栏（筛选、操作按钮、可编辑的费用表）整体移入浮窗，可直接编辑；浮窗顶部可切换文件
   function openDetailFull() {
     if (!S || !S.files.length) return;
     const pane = $('#bxSplit .import-preview-pane');
-    if (pane) { pane.classList.add('bx-detail-pane'); $('#bxDetailHost').appendChild(pane); renderBillName(); }
+    if (pane) { pane.classList.add('bx-detail-pane'); $('#bxDetailHost').appendChild(pane); }
     renderDetailFiles();
     $('#bxDetailMask').hidden = false;
   }
@@ -1567,8 +1547,6 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !S) return;
-    // 导入成功的提示只能用【确定】结束；Esc 等同于确定
-    if (!$('#bxDoneMask').hidden) { finishImport(); return; }
     // 只关闭最上层的一个浮窗：明细全屏 → 文件全屏
     const open = ['bxPreviewMask', 'bxDetailMask'].map((id) => $('#' + id)).filter((m) => !m.hidden);
     if (open.length) closeFloat(open[open.length - 1]);
@@ -1578,28 +1556,19 @@
   $('#bxMaxDetail').addEventListener('click', openDetailFull);
   $('#bxDel').addEventListener('click', () => { deleteRows(checkedRows().map((r) => r.rowId)); });
   $('#bxFloat').addEventListener('click', () => { const f = activeFile(); if (f) openPreview(f.fileId); });
-  $('#bxDoneOk').addEventListener('click', finishImport);
-  $('#bxDoneRetry').addEventListener('click', retryImport);
-  $('#bxDoneContinue').addEventListener('click', continueImport);
-
-  // 账单名称：可填写，最多 20 个字符；超过框宽（约 10 个字符）时未聚焦状态下滚动展示
-  // 对方账单号：每个文件各自一份，互不共用；可填写，最多 20 个字符；超过框宽（约 10 个字符）时未聚焦状态下滚动展示
-  const billName = $('#bxBillName');
-  billName.addEventListener('input', () => { const f = activeFile(); if (f) { f.billName = billName.value; f.billMissing = false; } renderBillName(); });
-  billName.addEventListener('focus', renderBillName);
-  billName.addEventListener('blur', renderBillName);
-  $('.bx-bill-run').addEventListener('click', () => { billName.focus(); renderBillName(); });
+  // 第三页点【完成】：结束导入，关闭页签回到发起页
+  $('#bxFinish').addEventListener('click', finishImport);
 
   // 统一的动作分发：文件行的预览/删除、全屏预览切换文件
   root.addEventListener('click', (e) => {
     const pf = e.target.closest('[data-pfile]');
     if (pf) { openPreview(pf.dataset.pfile); return; }
-    // 导入应付明细全屏里切换文件
+    // 成本导入明细全屏里切换文件
     const df = e.target.closest('[data-dfile]');
     if (df) { S.activeFile = Number(df.dataset.dfile); S.sel = null; S.hover = null; S.checked.clear(); resetScroll(false); render(); renderDetailFiles(); return; }
-    // 关闭按钮只关它所在的浮窗；点遮罩空白处关闭该浮窗。导入成功的提示除外：点遮罩等同【确定】
+    // 关闭按钮只关它所在的浮窗；点遮罩空白处关闭该浮窗
     const mask = e.target.closest('[data-close-float]') ? e.target.closest('.bx-float-mask') : (e.target.classList.contains('bx-float-mask') ? e.target : null);
-    if (mask) { if (mask.id === 'bxDoneMask') finishImport(); else closeFloat(mask); return; }
+    if (mask) { closeFloat(mask); return; }
     const btn = e.target.closest('[data-act]'); if (!btn) return;
     const act = btn.dataset.act; const target = btn.dataset.target;
     if (act === 'preview-file') openPreview(target);
@@ -1707,8 +1676,8 @@
         toast(f.name.replace(/\.[^.]+$/, '') + '-' + f.issues.map((i) => i.message).join('；') + (badFiles.length > 1 ? `（共 ${badFiles.length} 份文件有问题，已标红）` : ''));
         return;
       }
-      S.step = 2; S.activeFile = 0; S.activeSheet = 0; S.sel = null; S.hover = null; S.checked.clear(); S.hidden.clear(); S.failedDocs = [];
-      // 导入应付明细默认只显示异常
+      S.step = 2; S.activeFile = 0; S.activeSheet = 0; S.sel = null; S.hover = null; S.checked.clear(); S.hidden.clear();
+      // 成本导入明细默认只显示异常
       S.docSel.clear(); S.docQuery = ''; S.statusSel = 'bad'; S.msOpen = false;
       resetSplit();
       resetScroll(true);
@@ -1718,85 +1687,46 @@
       S.busy = false; render();
     }
   }
-  // 本次要写入的文件，每个都必须填写自己的对方账单号（异常单据不写入，所以不要求）
-  const importFileIds = () => new Set(importDocsOf().map((d) => d.fileId));
-  const missingBillFiles = () => S.files.filter((f) => importFileIds().has(f.fileId) && !f.billName.trim());
-  // 确认导入（PRD 弱校验）：先校验要写入文件的对方账单号，状态正常的单据逐单写入，异常单据不写入，写入失败的单据可以重试
-  async function submit(retry) {
-    if (!S.sum.canSubmit || S.busy || S.done) return;
-    S.failedDocs = S.failedDocs || [];
-    if (!retry) {
-      const missing = missingBillFiles();
-      if (missing.length) {
-        for (const f of missing) f.billMissing = true;
-        const first = missing[0];
-        S.activeFile = fileIdx(first.fileId); S.sel = null; S.hover = null; S.checked.clear();
-        render();
-        toast('请填写' + missing.map((f) => fileLabel(f.fileId)).join('、') + '的对方账单号');
-        billName.focus(); renderBillName();
-        return;
-      }
-    }
+  // 确认导入（PRD 弱校验）：校验通过的单据逐单写入（写入失败待重试的也再写一次），然后进入第三页「导入结果」
+  async function submit() {
+    if (!S.sum.canSubmit || S.busy) return;
     S.busy = true; render();
     try {
       await sleep(1000);
       // 落到单据费用列表时赋值创建人和创建时间
       const now = new Date();
       const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-      const docs = retry ? S.failedDocs.map(docOf).filter(Boolean) : importDocsOf();
-      S.failedDocs = [];
-      // 模拟写入：HCSEHC26091374 第一次写入失败，重试后成功（演示失败重试；只失败一次）
-      for (const d of docs) {
-        if (!retry && d.orderNo === 'HCSEHC26091374' && !S.mockFailed) { S.mockFailed = true; S.failedDocs.push(d.docId); continue; }
-        for (const r of liveRows(d)) { r.creator = CURRENT_USER; r.createTime = stamp; r.written = true; }
+      for (const d of importDocsOf()) {
+        for (const r of liveRows(d)) {
+          // 模拟写入：HCSEHC26091374 第一次写入失败（每次打开导入只失败一次），重试后成功
+          if (!r.writeFailed && d.orderNo === 'HCSEHC26091374' && !S.mockFailed) { S.mockFailed = true; r.writeFailed = true; continue; }
+          r.creator = CURRENT_USER; r.createTime = stamp; r.written = true; r.writeFailed = false;
+        }
       }
-      // 提示里的文件编号按导入时的顺序；写完再移除已全部写入的文件
-      const ids = new Set(docs.map((d) => d.fileId));
-      const lines = S.files.filter((f) => ids.has(f.fileId)).map((f) => `${fileLabel(f.fileId)} 对方账单号为【${f.billName.trim()}】`);
+      // 写完移除已全部写入的文件，再进入导入结果页
       validate(); removeEmptyFiles(); validate();
-      const failed = S.failedDocs.map(docOf).filter(Boolean);
-      const text = ['相关单据已成功录入费用，且已生成账单。', ...lines];
-      if (failed.length) text.push(failed.map((d) => `「${d.orderNo}」写入失败：系统繁忙，请重试写入`).join('\n'));
-      if (S.sum.bad) text.push(`另有 ${S.sum.bad} 条费用存在异常，未写入`);
-      S.done = true;
-      $('#bxDoneText').textContent = text.join('\n');
-      $('#bxDoneRetry').hidden = !failed.length;
-      $('#bxDoneContinue').hidden = !S.sum.bad;
-      $('#bxDoneMask').hidden = false;
+      S.step = 3;
+      S.activeFile = Math.min(S.activeFile, Math.max(0, S.files.length - 1));
     } finally {
       S.busy = false; render();
     }
   }
-  // 关闭结果提示，留在导入页继续处理异常（分批次导入）
-  function continueImport() {
-    if (S && S.busy) return;
-    $('#bxDoneMask').hidden = true;
-    S.done = false; S.failedDocs = [];
-    render();
-  }
-  // 重试写入失败的单据
-  function retryImport() {
-    if (S && S.busy) return;
-    $('#bxDoneMask').hidden = true;
-    S.done = false;
-    submit(true);
-  }
-  // 成功提示点【确定】后结束导入，关闭页签回到发起页
+  // 第三页点【完成】：结束导入，关闭页签回到发起页
   function finishImport() {
     if (S && S.busy) return;
-    $('#bxDoneMask').hidden = true;
     closeBatch();
   }
   $('#bxNext').addEventListener('click', async () => {
-    if (!S || S.busy || S.done) return;
+    if (!S || S.busy) return;
     if (S.step === 1) { recognize(); return; }
     await submit();
   });
   $('#bxBack').addEventListener('click', () => {
+    if (S.step === 3) { S.step = 2; S.statusSel = 'bad'; render(); return; }
     if (S.step !== 2) return;
     // 回到第一步：再次进入预览会重新识别
     for (const f of S.files) { f.docs = []; f.issues = []; f.type = null; if (f.status === 'ready') f.status = 'pending'; }
-    S.idx.doc = {}; S.idx.row = {}; S.checked = new Set(); S.docSel = new Set(); S.sel = null; S.hover = null; S.hidden.clear(); S.failedDocs = [];
+    S.idx.doc = {}; S.idx.row = {}; S.checked = new Set(); S.docSel = new Set(); S.sel = null; S.hover = null; S.hidden.clear();
     S.msOpen = false;
     S.step = 1; render();
   });
