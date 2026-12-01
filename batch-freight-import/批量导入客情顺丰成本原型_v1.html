@@ -484,8 +484,6 @@
     </div>
   </div>
 
-  <datalist id="bxTitles"></datalist>
-
   <div class="bx-float-mask" id="bxDoneMask" hidden>
     <div class="bx-float bx-float-done" role="alertdialog" aria-label="导入完成">
       <div class="bx-done-text" id="bxDoneText"></div>
@@ -1289,7 +1287,7 @@
       <td>${selectHtml('bx-charge', CHARGE_NAMES, v.charge || v.chargeRaw, false, !!err('charge'))}</td>
       <td>${selectHtml('bx-partner', PARTNERS, v.partner, false, !!err('partner'))}</td>
       <td>${selectHtml('bx-agent', PARTNERS, v.agent, false, !!err('agent'))}</td>
-      <td><input class="fee-input bx-title" list="bxTitles" value="${esc(v.invoiceTitle)}"></td>
+      <td>${selectHtml('bx-title', PARTNERS, v.invoiceTitle, false)}</td>
       <td>${selectHtml('bx-invoice', YES_NO, v.needInvoice, false)}</td>
       <td>${selectHtml('bx-unit', UNITS, v.unit, false)}</td>
       <td><input class="fee-input bx-qty${err('qty')}" value="${v.qtyMilli == null ? esc(v.qtyRaw || '') : dec(v.qtyMilli, 3)}"></td>
@@ -1641,7 +1639,6 @@
       });
       document.querySelector('.lp-tabs').appendChild(tab);
     }
-    $('#bxTitles').innerHTML = PARTNERS.map((p) => `<option value="${esc(p)}"></option>`).join('');
     resetSplit();
     root.setAttribute('aria-hidden', 'false'); root.classList.add('show');
     showPage(AI_PAGE);
