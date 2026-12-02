@@ -291,6 +291,9 @@
   #batchFlow .bx-rt td.num{text-align:right;font-variant-numeric:tabular-nums}
   #batchFlow .bx-rt td.why{white-space:normal;line-height:18px}
   #batchFlow .bx-rt td.why .bx-badge{margin-right:6px}
+  /* 第三页的异常成本明细：第二步右侧的可编辑费用表移到这里，固定高度、内部滚动，和第二步的列表一致 */
+  #batchFlow .bx-res-bad-host .preview-actions{margin-top:0}
+  #batchFlow .bx-res-bad-host .preview-table-scroll{flex:none;height:400px;margin-top:0}
   #batchFlow .bx-rt tr.bad td{background:#fffaf0}
   #batchFlow .bx-rt .bx-empty{text-align:center;color:#5b6f80;height:80px}
 
@@ -1053,15 +1056,23 @@
       next.textContent = '下一步：导入预览';
       next.disabled = S.busy || !S.files.length;
     } else {
-      // 弱校验（PRD）：校验通过的单据写入；还有未写入的费用就能点【确认导入】，没有可写入的行时也会进入导入结果页
-      const m = S.sum;
-      next.textContent = S.busy ? '提交中…' : m.importRows ? `确认导入（${m.scopeDocs} 单据 / ${m.importRows} 条）` : '确认导入';
-      next.disabled = S.busy || !m.canSubmit;
+      next.textContent = S.busy ? '提交中…' : '确认导入';
+      // 弱校验（PRD）：校验通过的单据写入；只要还有未写入的费用就能点【确认导入】
+      next.disabled = S.busy || !S.sum.canSubmit;
     }
     if (step === 1) { renderFiles(); return; }
     if (step === 3) { renderResult(); return; }
+    restorePreviewList();
     renderTabs(); renderSource(); renderRight();
   }
+
+  // 第二步右侧的可编辑费用表（删除按钮 + 表格）：第三页的「异常成本明细」直接复用它，按步骤在两个位置之间移动
+  function movePreviewList(host) {
+    // 这两个元素全局只有一份，按整个文档查找（可能在第二步的分栏里，也可能在第三页）
+    const actions = $('.preview-actions'); const scroll = $('#bxScroll');
+    host.appendChild(actions); host.appendChild(scroll);
+  }
+  function restorePreviewList() { if ($('.import-preview-pane #bxScroll')) return; movePreviewList($('.import-preview-pane')); }
 
   function renderFiles() {
     const list = $('#bxFiles');
@@ -1079,26 +1090,31 @@
     $('#bxDemo').style.visibility = S.files.some((f) => f.demo) ? 'hidden' : '';
   }
 
-  // 第三页 导入结果：上面是已成功导入的费用明细，下面是异常（未导入）的费用明细和原因
-  // 写入失败的行也在异常里，原因为「业务编号」费用项写入失败，无需编辑请重试写入
-  const RESULT_HEADS = ['文件', '业务编号', '费用名称', '结算对象', '数量', '单价', '含税金额', '币种'];
-  const RESULT_COLS = [220, 150, 110, 140, 70, 100, 100, 60];
-  const resultRow = (r, why) => {
+  // 第三页 导入结果：上面是「已成功导入成本明细」（只读表），下面是「异常成本明细（未导入）」
+  // 异常成本明细沿用第二步右侧的可编辑费用表（同一张表移过来），可直接在这一页编辑、删除；写入失败的行也在里面，原因为「业务编号」费用项写入失败，无需编辑请重试写入
+  const RESULT_HEADS = ['文件', '业务编号', '费用名称', '结算对象', '数量', '单价', '含税金额', '币种', '备注'];
+  const RESULT_COLS = [220, 150, 110, 140, 70, 100, 100, 60, 220];
+  const resultRow = (r) => {
     const d = docOf(r.docId); const v = r.v;
-    return `<tr${why ? ' class="bad"' : ''}><td title="${esc(r.fileName || '')}">${esc(r.fileName || '')}</td><td>${esc(d ? d.orderNo : '')}</td><td>${esc(v.charge)}</td><td>${esc(v.partner)}</td><td class="num">${v.qtyMilli == null ? '' : dec(v.qtyMilli, 3)}</td><td class="num">${v.priceMicro == null ? '' : dec(v.priceMicro, 6)}</td><td class="num">${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}</td><td>${esc(v.currency)}</td>${why ? `<td class="why">${badgeOf()}${esc(why)}</td>` : `<td>${esc(v.remark || '')}</td>`}</tr>`;
+    return `<tr><td title="${esc(r.fileName || '')}">${esc(r.fileName || '')}</td><td>${esc(d ? d.orderNo : '')}</td><td>${esc(v.charge)}</td><td>${esc(v.partner)}</td><td class="num">${v.qtyMilli == null ? '' : dec(v.qtyMilli, 3)}</td><td class="num">${v.priceMicro == null ? '' : dec(v.priceMicro, 6)}</td><td class="num">${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}</td><td>${esc(v.currency)}</td><td>${esc(v.remark || '')}</td></tr>`;
   };
-  const resultTable = (list, withWhy) => (list.length
-    ? `<table class="bx-rt"><colgroup>${(withWhy ? [...RESULT_COLS, 0] : [...RESULT_COLS, 220]).map((w) => (w ? `<col style="width:${w}px">` : '')).join('')}</colgroup><thead><tr>${(withWhy ? [...RESULT_HEADS, '异常原因'] : [...RESULT_HEADS, '备注']).map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${list.map((r) => resultRow(r, withWhy ? issuesOfRow(r).map((it) => it.message).join('；') : '')).join('')}</tbody></table>`
+  const resultTable = (list) => (list.length
+    ? `<table class="bx-rt"><colgroup>${RESULT_COLS.map((w) => `<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${RESULT_HEADS.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${list.map((r) => resultRow(r)).join('')}</tbody></table>`
     : '<div class="bx-empty">暂无</div>');
   function renderResult() {
-    // 已写入的行（含已从页签移除的文件里的行）和未写入的异常行；按文件、工作表、行号排序
+    // 重画结果区之前先把可编辑费用表放回第二步（否则随 innerHTML 一起被清掉），画完再移到异常成本明细下面
+    restorePreviewList();
+    // 已写入的行（含已从页签移除的文件里的行）按文件、工作表、行号排序
     const orderOf = (fileId) => { const i = fileIdx(fileId); return i < 0 ? 1000 + Number(String(fileId).slice(1)) : i; };
-    const rows = Object.values(S.idx.row).filter((r) => r.written || (!r.deleted && r.status === 'bad'));
-    rows.sort((a, b) => orderOf(a.fileId) - orderOf(b.fileId) || a.sheetIdx - b.sheetIdx || a.rowNumber - b.rowNumber);
-    const okRows = rows.filter((r) => r.written); const badRows = rows.filter((r) => !r.written);
+    const okRows = Object.values(S.idx.row).filter((r) => r.written);
+    okRows.sort((a, b) => orderOf(a.fileId) - orderOf(b.fileId) || a.sheetIdx - b.sheetIdx || a.rowNumber - b.rowNumber);
+    const badCount = Object.values(S.idx.row).filter((r) => !r.deleted && !r.written && r.status === 'bad').length;
     $('#bxResult').innerHTML =
-      `<div class="bx-result-sec"><div class="bx-result-title">已成功导入的费用明细<b>${okRows.length} 条</b></div>${resultTable(okRows, false)}</div>` +
-      `<div class="bx-result-sec"><div class="bx-result-title bad">异常的费用明细（未导入）<b>${badRows.length} 条</b></div>${resultTable(badRows, true)}</div>`;
+      `<div class="bx-result-sec"><div class="bx-result-title">已成功导入成本明细<b>${okRows.length}条</b></div>${resultTable(okRows)}</div>` +
+      `<div class="bx-result-sec"><div class="bx-result-title bad">异常成本明细（未导入）<b>${badCount}条</b></div><div class="bx-res-bad-host" id="bxResBadHost"></div></div>`;
+    // 第二步的可编辑费用表（删除按钮 + 表格）移到异常成本明细下面，列出所有文件里未写入的异常行
+    movePreviewList($('#bxResBadHost'));
+    renderRows(null, true);
   }
 
   function renderTabs() {
@@ -1192,27 +1208,33 @@
     return `<select class="fee-input ${cls}${isErr ? ' err' : ''}"${lock ? ' disabled' : ''}>${list.map((o) => `<option value="${esc(o.v)}"${o.on ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
   };
   const taxLabel = (bp) => (bp % 100 === 0 ? String(bp / 100) : (bp / 100).toFixed(2)) + '%';
-  function renderRows(f) {
+  // 第二步：当前文件的费用行（按单据、状态筛选）；allBad 为真时（第三页的异常成本明细）：所有文件里未写入的异常行
+  function renderRows(f, allBad) {
     const body = $('#bxBody'); body.innerHTML = '';
     const visible = [];
-    const view = S.statusSel;
+    const view = allBad ? 'bad' : S.statusSel;
     let prevDoc = null;
-    for (const d of (f && fileReady(f) ? f.docs : [])) {
-      if (S.docSel.size && !S.docSel.has(d.docId)) continue;
-      // 已删除、已写入的费用行不再显示
-      const rows = allRows(d).filter((r) => !r.deleted && !r.written && (view === 'all' || r.status === view));
-      for (const r of rows) {
-        const line = feeRow(r, d);
-        // 没有单据汇总行，用一条分隔线标出单据之间的边界
-        if (prevDoc && prevDoc !== d.docId) line.classList.add('doc-first');
-        prevDoc = d.docId;
-        body.appendChild(line);
-        visible.push(r.rowId);
-        // 异常行的原因默认展开，点红点隐藏后不再追加；问题全部处理完后详情为空，也不追加
-        if (!rowHintHidden(r)) { const det = detailRow(r); if (det) body.appendChild(det); }
+    const files = allBad ? S.files : (f && fileReady(f) ? [f] : []);
+    for (const file of files) {
+      if (!fileReady(file)) continue;
+      for (const d of file.docs) {
+        if (!allBad && S.docSel.size && !S.docSel.has(d.docId)) continue;
+        // 已删除、已写入的费用行不再显示
+        const rows = allRows(d).filter((r) => !r.deleted && !r.written && (view === 'all' || r.status === view));
+        for (const r of rows) {
+          const line = feeRow(r, d);
+          // 没有单据汇总行，用一条分隔线标出单据之间的边界
+          if (prevDoc && prevDoc !== d.docId) line.classList.add('doc-first');
+          prevDoc = d.docId;
+          body.appendChild(line);
+          visible.push(r.rowId);
+          // 异常行的原因默认展开，点红点隐藏后不再追加；问题全部处理完后详情为空，也不追加
+          if (!rowHintHidden(r)) { const det = detailRow(r); if (det) body.appendChild(det); }
+        }
       }
     }
-    if (!f) body.innerHTML = `<tr><td colspan="${COLSPAN}" class="bx-empty"><div>请先选择文件</div></td></tr>`;
+    if (allBad) { if (!body.children.length) body.innerHTML = `<tr><td colspan="${COLSPAN}" class="bx-empty"><div>没有异常的费用</div></td></tr>`; }
+    else if (!f) body.innerHTML = `<tr><td colspan="${COLSPAN}" class="bx-empty"><div>请先选择文件</div></td></tr>`;
     else if (!body.children.length) {
       // 识别失败、模板无法识别的文件没有费用行，原因直接写在空状态里（靠左，便于阅读较长的原因）
       const why = f.issues.map((it) => it.message).join('；');
