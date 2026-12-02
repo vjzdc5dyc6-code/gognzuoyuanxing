@@ -189,9 +189,7 @@
   #batchFlow .bx-ocr-page i{font-style:normal;font-weight:700;color:#fff;background:#c0392b;border-radius:3px;padding:2px 6px;font-size:12px}
   #batchFlow .preview-drawer-toggle{width:12px;border:0;border-left:2px solid #d6f0f8;border-right:2px solid #d6f0f8;border-radius:2px;background-color:#eaf8fc;background-image:radial-gradient(#83a9b7 1.2px,transparent 1.4px);background-size:4px 6px;background-position:center;background-repeat:repeat-y;cursor:col-resize;position:relative;touch-action:none;user-select:none}
   #batchFlow .preview-drawer-toggle:hover{background-color:#d9f2f8}
-  /* 第二步：右侧导入应付明细 */
-  #batchFlow .bx-ctl{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:12px;font-weight:400;color:#55697a}
-  #batchFlow .bx-ctl select{height:26px;border:1px solid #cbdce6;border-radius:3px;background:#fff;color:#315a74;font-size:12px;padding:0 4px}
+  /* 第二步：右侧成本导入明细 */
   /* 必填星号紧贴标签文字 */
   /* 未聚焦且内容超过框宽（约 10 个字符）时，用滚动条带展示完整名称；点击条带回到输入框 */
   /* 滚到末尾停一下再滑回起点，循环时没有跳变 */
@@ -249,53 +247,35 @@
   #batchFlow tr.bx-detail td{position:static;height:auto;padding:0;background:#fffaf0;border-bottom:1px solid #f1dcb8}
   #batchFlow tr.bx-detail>td>div{position:sticky;left:0;box-sizing:border-box;max-width:100cqw;padding:6px 12px 7px 50px}
   #batchFlow .bx-issue{display:flex;align-items:flex-start;gap:8px;padding:3px 0;font-size:12px;color:#5b4a2b;white-space:normal;line-height:18px}
-  /* 单据多选下拉（仅显示单号，支持模糊与精准搜索） */
-  #batchFlow .bx-ms{position:relative}
-  #batchFlow .bx-ms-btn{height:26px;min-width:130px;max-width:280px;padding:0 22px 0 8px;border:1px solid #cbdce6;border-radius:3px;background:#fff;color:#315a74;font-size:12px;cursor:pointer;position:relative;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  #batchFlow .bx-ms-btn::after{content:"";position:absolute;right:8px;top:10px;width:0;height:0;border:5px solid transparent;border-top-color:#5d7284;border-bottom:0}
-  /* 单据下拉面板固定定位，位置由脚本按按钮摆放（见 renderDocSel），不会被分栏边界裁切 */
-  #batchFlow .bx-ms-panel{position:fixed;z-index:25;width:300px;background:#fff;border:1px solid #cfe0ea;border-radius:4px;box-shadow:0 10px 28px rgba(8,51,80,.16)}
-  #batchFlow .bx-ms-panel input[type=text]{height:32px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #e1ebf1;padding:0 10px;font-size:12px;outline:none}
-  #batchFlow .bx-ms-tools{display:flex;gap:12px;padding:6px 10px;border-bottom:1px solid #eef3f6;font-size:12px}
-  #batchFlow .bx-ms-tools button{border:0;background:transparent;color:#0c78c9;font-size:12px;cursor:pointer;padding:0}
-  #batchFlow .bx-ms-list{max-height:260px;overflow:auto;padding:4px 0}
-  #batchFlow .bx-ms-opt{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;color:#2a536c;cursor:pointer;white-space:nowrap}
-  #batchFlow .bx-ms-opt:hover{background:#f3f9fc}
-  #batchFlow .bx-ms-opt.hit{background:#e8f4fb}
-  #batchFlow .bx-ms-opt input{margin:0;flex:0 0 auto;accent-color:#0c78c9}
-  #batchFlow .bx-ms-empty{padding:14px 10px;color:#66798a;font-size:12px;text-align:center}
   /* 二级浮窗：全屏文件预览、导入应付明细全屏；覆盖整个窗口 */
   #batchFlow .bx-float-mask{position:fixed;inset:0;z-index:120;background:rgba(16,51,73,.28);display:flex;align-items:center;justify-content:center}
   #batchFlow .bx-float-mask[hidden]{display:none}
   #batchFlow .bx-float{background:#fff;border-radius:6px;box-shadow:0 18px 60px rgba(8,51,80,.3);width:560px;max-width:calc(100% - 48px);max-height:calc(100% - 48px);display:flex;flex-direction:column;overflow:hidden}
   #batchFlow .bx-float-full{width:calc(100% - 32px);height:calc(100% - 32px);max-width:none;max-height:none}
-  /* 导入应付明细全屏：右侧明细（筛选、操作按钮、可编辑的费用表）整体移入浮窗，关闭后移回 */
+  /* 成本导入明细全屏：右侧明细栏（操作按钮、可编辑的费用表）整体移入浮窗，关闭后移回 */
   #batchFlow .bx-detail-host{display:flex;flex-direction:column;padding:10px 16px 14px}
   #batchFlow .bx-detail-pane{flex:1;min-height:0;border:0;border-radius:0}
-  /* 全屏按钮只隐藏、保留占位：筛选项位置与默认状态一致，单据下拉面板不会伸出窗口；左侧标题（含文件名）照常显示 */
+  /* 全屏按钮只隐藏、保留占位：右侧标题栏布局与第二步一致；左侧标题（含文件名）照常显示 */
   #batchFlow .bx-detail-pane #bxMaxDetail{visibility:hidden}
   #batchFlow .bx-float-head{height:48px;flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #e4edf2;color:#214e6f;font-size:16px;font-weight:700}
   #batchFlow .bx-float-head small{flex:1;min-width:0;font-weight:400;color:#5d7284;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #batchFlow .bx-float-head .fm-close{font-size:22px}
   #batchFlow .bx-file-switch{display:flex;gap:6px;flex:0 0 auto}
   #batchFlow .bx-float-body{flex:1;min-height:0;overflow:auto;padding:14px 16px}
-  /* 第三页 导入结果：已成功导入的费用明细 + 异常（未导入）的费用明细，各一张只读表 */
+  /* 第三页 导入结果：已导入成本明细、未导入异常明细各一张只读表，列和样式沿用第二步的费用表；两张表放不下时整页滚动 */
   #batchFlow .bx-result{flex:1;min-height:0;overflow:auto;padding:4px 4px 12px}
   #batchFlow .bx-result-sec{margin-top:14px}
   #batchFlow .bx-result-title{display:flex;align-items:center;gap:8px;margin:0 0 8px 12px;font-size:14px;font-weight:700;color:#214e6f}
   #batchFlow .bx-result-title b{color:#1f5979}
   #batchFlow .bx-result-title.bad b{color:#b3261e}
-  #batchFlow .bx-rt{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;min-width:1100px;table-layout:fixed}
-  #batchFlow .bx-rt th,#batchFlow .bx-rt td{height:34px;padding:0 8px;border-right:1px solid #f0f4f7;border-bottom:1px solid #ebf0f3;white-space:nowrap;background:#fff;overflow:hidden;text-overflow:ellipsis;color:#2a536c}
-  #batchFlow .bx-rt th{height:32px;background:#eef5f8;color:#506c7d;font-weight:600;text-align:left}
-  #batchFlow .bx-rt td.num{text-align:right;font-variant-numeric:tabular-nums}
-  #batchFlow .bx-rt td.why{white-space:normal;line-height:18px}
-  #batchFlow .bx-rt td.why .bx-badge{margin-right:6px}
-  /* 第三页的异常成本明细：第二步右侧的可编辑费用表移到这里，固定高度、内部滚动，和第二步的列表一致 */
-  #batchFlow .bx-res-bad-host .preview-actions{margin-top:0}
-  #batchFlow .bx-res-bad-host .preview-table-scroll{flex:none;height:400px;margin-top:0}
-  #batchFlow .bx-rt tr.bad td{background:#fffaf0}
-  #batchFlow .bx-rt .bx-empty{text-align:center;color:#5b6f80;height:80px}
+  #batchFlow .bx-result-title .bx-mini{margin-left:4px}
+  /* 只读表：高度随行数增长，最多 360px（约 8 行），再多内部滚动 */
+  #batchFlow .bx-static-scroll{max-height:360px}
+  /* 只读行：文字列超长省略；不响应悬浮；状态圆点居中、只作标识；有问题的字段标红 */
+  #batchFlow .bx-row.static td{color:#2a536c;overflow:hidden;text-overflow:ellipsis}
+  #batchFlow .bx-row.static:hover td,#batchFlow .bx-row.static:hover td.c-check,#batchFlow .bx-row.static:hover td.c-order{background:#fff}
+  #batchFlow .bx-row.static .bx-dot{margin-left:0;cursor:default}
+  #batchFlow .bx-row.static td.err{color:#b3261e;background:#fff5f5}
 
   /* 识别中 */
   #batchFlow .recognize-loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#315c75}
@@ -444,18 +424,7 @@
         <button class="preview-drawer-toggle" id="bxToggle" type="button" aria-label="拖动调整左右宽度" title="拖动调整左右宽度"></button>
         <section class="import-preview-pane">
           <div class="preview-pane-title">
-            <span>成本导入明细 <small id="bxRightName"></small></span>
-            <span class="bx-ctl"><span>单据</span>
-              <span class="bx-ms" id="bxDocSel">
-                <button class="bx-ms-btn" type="button" aria-label="单据筛选">全部单据</button>
-                <span class="bx-ms-panel" hidden>
-                  <input type="text" placeholder="搜索单号" aria-label="搜索单号">
-                  <span class="bx-ms-tools"><button type="button" data-ms="all">全选</button><button type="button" data-ms="none">清空</button></span>
-                  <span class="bx-ms-list"></span>
-                </span>
-              </span>
-            </span>
-            <span class="bx-ctl">状态 <select id="bxStatusSel" aria-label="状态筛选"><option value="all">全部</option><option value="ok">正常</option><option value="bad" selected>异常</option></select></span><button class="bx-mini" id="bxMaxDetail" type="button">全屏预览</button>
+            <span>成本导入明细 <small id="bxRightName"></small></span><button class="bx-mini" id="bxMaxDetail" type="button">全屏预览</button>
           </div>
           <div class="preview-actions"><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button></div>
           <div class="preview-table-scroll" id="bxScroll">
@@ -722,9 +691,9 @@
     return {
       id: 'B' + Date.now().toString(36).toUpperCase(), files: [], idx: { file: {}, doc: {}, row: {} },
       seq: { f: 0, d: 0, r: 0, i: 0 }, step: 1, activeFile: 0, activeSheet: 0, hover: null, fromPage: 'sale',
-      // 成本导入明细默认只看异常；异常行的原因默认展开，hidden 记录点红点隐藏的费用行（值是当时的原因摘要，原因变了会重新展开）
-      sel: null, hidden: new Map(), checked: new Set(), docSel: new Set(), docQuery: '', statusSel: 'bad', msOpen: false,
-      issues: [], sum: null, busy: false, done: false, srcIdx: {},
+      // 异常行的原因默认展开，hidden 记录点红点隐藏的费用行（值是当时的原因摘要，原因变了会重新展开）；submitted：已点过【确认导入】、进过第三页
+      sel: null, hidden: new Map(), checked: new Set(),
+      issues: [], sum: null, busy: false, done: false, srcIdx: {}, submitted: false,
     };
   }
   // 每个文件各自一份对方账单号（互相隔离），由用户分别填写
@@ -1049,9 +1018,11 @@
     $('#bxs2').classList.toggle('active', step === 2); $('#bxs2').classList.toggle('done', step > 2);
     $('#bxs3').classList.toggle('active', step === 3);
     $('#bx1').classList.toggle('active', step === 1); $('#bx2').classList.toggle('active', step === 2); $('#bx3').classList.toggle('active', step === 3);
-    $('#bxBack').style.display = step > 1 ? 'inline-flex' : 'none';
+    // 底栏按钮：第一步【下一步】，第二步【上一步】【确认导入】，第三页只有【完成】
+    $('#bxBack').style.display = step === 2 ? 'inline-flex' : 'none';
     $('#bxFinish').style.display = step === 3 ? 'inline-flex' : 'none';
     const next = $('#bxNext');
+    next.style.display = step === 3 ? 'none' : 'inline-flex';
     if (step === 1) {
       next.textContent = '下一步：导入预览';
       next.disabled = S.busy || !S.files.length;
@@ -1062,17 +1033,9 @@
     }
     if (step === 1) { renderFiles(); return; }
     if (step === 3) { renderResult(); return; }
-    restorePreviewList();
     renderTabs(); renderSource(); renderRight();
   }
 
-  // 第二步右侧的可编辑费用表（删除按钮 + 表格）：第三页的「异常成本明细」直接复用它，按步骤在两个位置之间移动
-  function movePreviewList(host) {
-    // 这两个元素全局只有一份，按整个文档查找（可能在第二步的分栏里，也可能在第三页）
-    const actions = $('.preview-actions'); const scroll = $('#bxScroll');
-    host.appendChild(actions); host.appendChild(scroll);
-  }
-  function restorePreviewList() { if ($('.import-preview-pane #bxScroll')) return; movePreviewList($('.import-preview-pane')); }
 
   function renderFiles() {
     const list = $('#bxFiles');
@@ -1090,31 +1053,54 @@
     $('#bxDemo').style.visibility = S.files.some((f) => f.demo) ? 'hidden' : '';
   }
 
-  // 第三页 导入结果：上面是「已成功导入成本明细」（只读表），下面是「异常成本明细（未导入）」
-  // 异常成本明细沿用第二步右侧的可编辑费用表（同一张表移过来），可直接在这一页编辑、删除；写入失败的行也在里面，原因为「业务编号」费用项写入失败，无需编辑请重试写入
-  const RESULT_HEADS = ['文件', '业务编号', '费用名称', '结算对象', '数量', '单价', '含税金额', '币种', '备注'];
-  const RESULT_COLS = [220, 150, 110, 140, 70, 100, 100, 60, 220];
-  const resultRow = (r) => {
-    const d = docOf(r.docId); const v = r.v;
-    return `<tr><td title="${esc(r.fileName || '')}">${esc(r.fileName || '')}</td><td>${esc(d ? d.orderNo : '')}</td><td>${esc(v.charge)}</td><td>${esc(v.partner)}</td><td class="num">${v.qtyMilli == null ? '' : dec(v.qtyMilli, 3)}</td><td class="num">${v.priceMicro == null ? '' : dec(v.priceMicro, 6)}</td><td class="num">${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}</td><td>${esc(v.currency)}</td><td>${esc(v.remark || '')}</td></tr>`;
-  };
-  const resultTable = (list) => (list.length
-    ? `<table class="bx-rt"><colgroup>${RESULT_COLS.map((w) => `<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${RESULT_HEADS.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${list.map((r) => resultRow(r)).join('')}</tbody></table>`
-    : '<div class="bx-empty">暂无</div>');
+  // 第三页 导入结果：上面是「已导入成本明细」，下面是「未导入异常明细」，两张只读表都沿用第二步费用表的列和样式
+  // 已写入的行（含已从页签移除的文件里的行）按文件、工作表、行号排序
+  const orderOfFile = (fileId) => { const i = fileIdx(fileId); return i < 0 ? 1000 + Number(String(fileId).slice(1)) : i; };
+  const bySource = (a, b) => orderOfFile(a.fileId) - orderOfFile(b.fileId) || a.sheetIdx - b.sheetIdx || a.rowNumber - b.rowNumber;
+  // 只读费用行：和第二步的费用行同样的 19 列，没有勾选框，状态圆点只作标识；有问题的字段标红
+  function feeRowStatic(r, d) {
+    const tr = document.createElement('tr');
+    tr.className = 'bx-row static st-' + r.status; tr.dataset.row = r.rowId;
+    const v = r.v;
+    const err = (field) => (r.issues.some((i) => i.level === 'block' && i.field === field) ? ' class="err"' : '');
+    tr.innerHTML = `
+      <td class="c-check"><i class="bx-dot" title="${r.status === 'bad' ? '异常' : '正常'}"></i></td>
+      <td class="c-order">${esc(d ? d.orderNo : '')}</td>
+      <td class="ro">${esc(v.incomeExpense)}</td>
+      <td${err('charge')}>${esc(v.charge || v.chargeRaw)}</td>
+      <td${err('partner')}>${esc(v.partner)}</td>
+      <td${err('agent')}>${esc(v.agent)}</td>
+      <td>${esc(v.invoiceTitle)}</td>
+      <td>${esc(v.needInvoice)}</td>
+      <td>${esc(v.unit)}</td>
+      <td${err('qty')}>${v.qtyMilli == null ? esc(v.qtyRaw || '') : dec(v.qtyMilli, 3)}</td>
+      <td>${v.priceMicro == null ? '' : dec(v.priceMicro, 6)}</td>
+      <td>${plain(v.netCents)}</td>
+      <td>${taxLabel(v.taxRateBp)}</td>
+      <td class="ro">${plain(v.taxCents)}</td>
+      <td${err('gross')}>${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}</td>
+      <td>${esc(v.currency)}</td>
+      <td>${dec(v.rate8, 8)}</td>
+      <td>${esc(v.priceTaxIncl)}</td>
+      <td>${esc(v.domForeign)}</td>
+      <td title="${esc(v.remark || '')}">${esc(v.remark || '')}</td>`;
+    return tr;
+  }
+  // 一张只读表：表头克隆第二步费用表的表头（去掉全选框），异常行下面带原因
+  function staticTable(rows, emptyText) {
+    const head = $('#bxTable thead tr').cloneNode(true); head.querySelector('input').remove();
+    const body = rows.length ? rows.map((r) => feeRowStatic(r, docOf(r.docId)).outerHTML + (detailRow(r) || { outerHTML: '' }).outerHTML).join('')
+      : `<tr><td colspan="${COLSPAN}" class="bx-empty"><div>${emptyText}</div></td></tr>`;
+    return `<div class="preview-table-scroll bx-static-scroll"><table class="bx-table"><thead>${head.outerHTML}</thead><tbody>${body}</tbody></table></div>`;
+  }
   function renderResult() {
-    // 重画结果区之前先把可编辑费用表放回第二步（否则随 innerHTML 一起被清掉），画完再移到异常成本明细下面
-    restorePreviewList();
-    // 已写入的行（含已从页签移除的文件里的行）按文件、工作表、行号排序
-    const orderOf = (fileId) => { const i = fileIdx(fileId); return i < 0 ? 1000 + Number(String(fileId).slice(1)) : i; };
     const okRows = Object.values(S.idx.row).filter((r) => r.written);
-    okRows.sort((a, b) => orderOf(a.fileId) - orderOf(b.fileId) || a.sheetIdx - b.sheetIdx || a.rowNumber - b.rowNumber);
-    const badCount = Object.values(S.idx.row).filter((r) => !r.deleted && !r.written && r.status === 'bad').length;
+    const badRows = Object.values(S.idx.row).filter((r) => !r.deleted && !r.written && r.status === 'bad');
+    okRows.sort(bySource); badRows.sort(bySource);
+    // 有异常时标题右侧给【处理异常】，回到第二步继续处理
     $('#bxResult').innerHTML =
-      `<div class="bx-result-sec"><div class="bx-result-title">已成功导入成本明细<b>${okRows.length}条</b></div>${resultTable(okRows)}</div>` +
-      `<div class="bx-result-sec"><div class="bx-result-title bad">异常成本明细（未导入）<b>${badCount}条</b></div><div class="bx-res-bad-host" id="bxResBadHost"></div></div>`;
-    // 第二步的可编辑费用表（删除按钮 + 表格）移到异常成本明细下面，列出所有文件里未写入的异常行
-    movePreviewList($('#bxResBadHost'));
-    renderRows(null, true);
+      `<div class="bx-result-sec"><div class="bx-result-title">已导入成本明细<b>${okRows.length}条</b></div>${staticTable(okRows, '没有已导入的费用')}</div>` +
+      `<div class="bx-result-sec"><div class="bx-result-title bad">未导入异常明细<b>${badRows.length}条</b>${badRows.length ? '<button class="bx-mini" id="bxHandle" type="button">处理异常</button>' : ''}</div>${staticTable(badRows, '没有异常的费用')}</div>`;
   }
 
   function renderTabs() {
@@ -1178,27 +1164,7 @@
   function renderRight() {
     const f = activeFile();
     $('#bxRightName').textContent = f ? `（${f.name}）` : '';
-    renderDocSel(f);
-    $('#bxStatusSel').value = S.statusSel;
     renderRows(f);
-  }
-  // 单据筛选：只显示单号；输入即模糊匹配，完全相同的单号排在最前（精准）
-  function renderDocSel(f) {
-    const box = $('#bxDocSel'); const list = f && fileReady(f) ? f.docs.filter((d) => liveRows(d).length) : [];
-    for (const id of [...S.docSel]) if (!list.some((d) => d.docId === id)) S.docSel.delete(id);
-    const names = [...S.docSel].map((id) => (docOf(id) || {}).orderNo || '（空）');
-    box.querySelector('.bx-ms-btn').textContent = S.docSel.size === 0 ? '全部单据' : S.docSel.size === 1 ? names[0] : `已选 ${S.docSel.size} 个单据`;
-    const q = S.docQuery.trim().toUpperCase();
-    const shown = list.filter((d) => !q || d.orderNo.includes(q)).sort((a, b) => (b.orderNo === q) - (a.orderNo === q));
-    box.querySelector('.bx-ms-list').innerHTML = shown.map((d) => `<label class="bx-ms-opt${q && d.orderNo === q ? ' hit' : ''}"><input type="checkbox" value="${d.docId}"${S.docSel.has(d.docId) ? ' checked' : ''}><span>${esc(d.orderNo || '（业务编号为空）')}</span></label>`).join('') || '<div class="bx-ms-empty">没有匹配的单号</div>';
-    const panel = box.querySelector('.bx-ms-panel'); panel.hidden = !S.msOpen;
-    // 面板固定定位、按按钮摆放，不会被分栏裁切：贴按钮右缘向左展开，窗口左侧放不下时整体右移
-    if (S.msOpen) {
-      const b = box.querySelector('.bx-ms-btn').getBoundingClientRect();
-      panel.style.left = Math.max(8, Math.min(b.right - 300, window.innerWidth - 308)) + 'px';
-      panel.style.top = (b.bottom + 4) + 'px';
-    }
-    if (S.msOpen) { const input = box.querySelector('input[type=text]'); if (input.value !== S.docQuery) input.value = S.docQuery; }
   }
 
   const selectHtml = (cls, options, value, lock, isErr) => {
@@ -1208,37 +1174,31 @@
     return `<select class="fee-input ${cls}${isErr ? ' err' : ''}"${lock ? ' disabled' : ''}>${list.map((o) => `<option value="${esc(o.v)}"${o.on ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
   };
   const taxLabel = (bp) => (bp % 100 === 0 ? String(bp / 100) : (bp / 100).toFixed(2)) + '%';
-  // 第二步：当前文件的费用行（按单据、状态筛选）；allBad 为真时（第三页的异常成本明细）：所有文件里未写入的异常行
-  function renderRows(f, allBad) {
+  // 第二步：当前文件里未写入、未删除的全部费用行，按源文件顺序（工作表、行号）排列，和左侧文件预览的行顺序一致，便于左右对照
+  function renderRows(f) {
     const body = $('#bxBody'); body.innerHTML = '';
     const visible = [];
-    const view = allBad ? 'bad' : S.statusSel;
-    let prevDoc = null;
-    const files = allBad ? S.files : (f && fileReady(f) ? [f] : []);
-    for (const file of files) {
-      if (!fileReady(file)) continue;
-      for (const d of file.docs) {
-        if (!allBad && S.docSel.size && !S.docSel.has(d.docId)) continue;
-        // 已删除、已写入的费用行不再显示
-        const rows = allRows(d).filter((r) => !r.deleted && !r.written && (view === 'all' || r.status === view));
-        for (const r of rows) {
-          const line = feeRow(r, d);
-          // 没有单据汇总行，用一条分隔线标出单据之间的边界
-          if (prevDoc && prevDoc !== d.docId) line.classList.add('doc-first');
-          prevDoc = d.docId;
-          body.appendChild(line);
-          visible.push(r.rowId);
-          // 异常行的原因默认展开，点红点隐藏后不再追加；问题全部处理完后详情为空，也不追加
-          if (!rowHintHidden(r)) { const det = detailRow(r); if (det) body.appendChild(det); }
-        }
+    if (f && fileReady(f)) {
+      const list = [];
+      for (const d of f.docs) for (const r of allRows(d)) if (!r.deleted && !r.written) list.push([r, d]);
+      list.sort((a, b) => a[0].sheetIdx - b[0].sheetIdx || a[0].rowNumber - b[0].rowNumber);
+      let prevDoc = null;
+      for (const [r, d] of list) {
+        const line = feeRow(r, d);
+        // 没有单据汇总行，相邻两行属于不同单据时用一条分隔线标出边界
+        if (prevDoc && prevDoc !== d.docId) line.classList.add('doc-first');
+        prevDoc = d.docId;
+        body.appendChild(line);
+        visible.push(r.rowId);
+        // 异常行的原因默认展开，点红点隐藏后不再追加；问题全部处理完后详情为空，也不追加
+        if (!rowHintHidden(r)) { const det = detailRow(r); if (det) body.appendChild(det); }
       }
     }
-    if (allBad) { if (!body.children.length) body.innerHTML = `<tr><td colspan="${COLSPAN}" class="bx-empty"><div>没有异常的费用</div></td></tr>`; }
-    else if (!f) body.innerHTML = `<tr><td colspan="${COLSPAN}" class="bx-empty"><div>请先选择文件</div></td></tr>`;
+    if (!f) body.innerHTML = `<tr><td colspan="${COLSPAN}" class="bx-empty"><div>请先选择文件</div></td></tr>`;
     else if (!body.children.length) {
       // 识别失败、模板无法识别的文件没有费用行，原因直接写在空状态里（靠左，便于阅读较长的原因）
       const why = f.issues.map((it) => it.message).join('；');
-      const text = fileReady(f) ? '没有符合筛选条件的费用' : why ? `${esc(why)}，没有可导入的费用` : f.status === 'failed' ? '该文件识别失败，没有可导入的费用' : '模板无法识别，没有可导入的费用';
+      const text = fileReady(f) ? '没有可导入的费用' : why ? `${esc(why)}，没有可导入的费用` : f.status === 'failed' ? '该文件识别失败，没有可导入的费用' : '模板无法识别，没有可导入的费用';
       body.innerHTML = `<tr><td colspan="${COLSPAN}" class="bx-empty${fileReady(f) ? '' : ' reason'}"><div>${text}</div></td></tr>`;
     }
     const all = $('#bxAll');
@@ -1325,9 +1285,7 @@
   function locateRow(rowId) {
     const r = rowOf(rowId); if (!r) return;
     S.activeFile = fileIdx(r.fileId); S.activeSheet = r.sheetIdx; S.sel = rowId; S.hover = null; S.hidden.delete(rowId);
-    if (S.docSel.size && !S.docSel.has(r.docId)) S.docSel.clear();
-    if (S.statusSel !== 'all' && r.status !== S.statusSel) S.statusSel = 'all';
-    S.msOpen = false; S.checked.clear();
+    S.checked.clear();
     render(); scrollRightTo(rowId); scrollSourceTo(rowId);
   }
   // 悬浮联动：鼠标停在费用行上时，左侧源文件里对应的识别位置浅色高亮并保持可见；选中为深色
@@ -1483,7 +1441,7 @@
     if (f.status === 'failed' || !f.sheets || !f.sheets.length) { body.innerHTML = `<div class="bx-src-empty">${esc(f.error || '文件无法读取')}</div>`; return; }
     body.innerHTML = ocrBlock(f) + f.sheets.map((sh, i) => `<div class="bx-sheet-name">${esc(sh.name)}</div>` + sheetHtml(f, i, false)).join('');
   }
-  // 成本导入明细全屏：把右侧明细栏（筛选、操作按钮、可编辑的费用表）整体移入浮窗，可直接编辑；浮窗顶部可切换文件
+  // 成本导入明细全屏：把右侧明细栏（操作按钮、可编辑的费用表）整体移入浮窗，可直接编辑；浮窗顶部可切换文件
   function openDetailFull() {
     if (!S || !S.files.length) return;
     const pane = $('#bxSplit .import-preview-pane');
@@ -1541,38 +1499,11 @@
     for (const x of rows) { if (e.target.checked) S.checked.add(x.dataset.row); else S.checked.delete(x.dataset.row); x.querySelector('.row-check').checked = e.target.checked; }
     e.target.indeterminate = false; syncActionButtons();
   });
-  $('#bxStatusSel').addEventListener('change', (e) => { S.statusSel = e.target.value; S.checked.clear(); render(); });
-  // 单据多选：输入即模糊匹配，完全相同的单号排在最前
-  const ms = $('#bxDocSel');
-  const msSearch = ms.querySelector('input[type=text]');
-  ms.querySelector('.bx-ms-btn').addEventListener('click', () => { S.msOpen = !S.msOpen; renderDocSel(activeFile()); if (S.msOpen) msSearch.focus(); });
-  msSearch.addEventListener('input', () => { S.docQuery = msSearch.value; renderDocSel(activeFile()); });
-  ms.addEventListener('change', (e) => {
-    if (!e.target.matches('.bx-ms-opt input')) return;
-    if (e.target.checked) S.docSel.add(e.target.value); else S.docSel.delete(e.target.value);
-    S.checked.clear(); renderRight();
-  });
-  ms.querySelector('.bx-ms-tools').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-ms]'); if (!b) return;
-    const f = activeFile(); const q = S.docQuery.trim().toUpperCase();
-    for (const d of (f ? f.docs : [])) { if (q && !d.orderNo.includes(q)) continue; if (b.dataset.ms === 'all') S.docSel.add(d.docId); else S.docSel.delete(d.docId); }
-    S.checked.clear(); renderRight(); if (S.msOpen) msSearch.focus();
-  });
-  // 点击其它位置收起重叠层；重渲染会替换被点击的元素，所以用分发时的祖先链判断
-  document.addEventListener('click', (e) => {
-    if (!S) return;
-    const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-    const inWrap = (cls) => path.some((n) => n && n.classList && n.classList.contains(cls));
-    let changed = false;
-    if (S.msOpen && !inWrap('bx-ms')) { S.msOpen = false; ms.querySelector('.bx-ms-panel').hidden = true; changed = true; }
-    return changed;
-  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !S) return;
     // 只关闭最上层的一个浮窗：明细全屏 → 文件全屏
     const open = ['bxPreviewMask', 'bxDetailMask'].map((id) => $('#' + id)).filter((m) => !m.hidden);
     if (open.length) closeFloat(open[open.length - 1]);
-    else if (S.msOpen) { S.msOpen = false; render(); }
   });
 
   $('#bxMaxDetail').addEventListener('click', openDetailFull);
@@ -1580,6 +1511,8 @@
   $('#bxFloat').addEventListener('click', () => { const f = activeFile(); if (f) openPreview(f.fileId); });
   // 第三页点【完成】：结束导入，关闭页签回到发起页
   $('#bxFinish').addEventListener('click', finishImport);
+  // 第三页点【处理异常】：回到第二步的导入预览继续处理异常
+  $('#bxResult').addEventListener('click', (e) => { if (e.target.closest('#bxHandle')) fixIssues(); });
 
   // 统一的动作分发：文件行的预览/删除、全屏预览切换文件
   root.addEventListener('click', (e) => {
@@ -1594,7 +1527,7 @@
     const btn = e.target.closest('[data-act]'); if (!btn) return;
     const act = btn.dataset.act; const target = btn.dataset.target;
     if (act === 'preview-file') openPreview(target);
-    else if (act === 'drop-file') { dropFile(target); S.docSel.clear(); S.checked.clear(); S.sel = null; S.hover = null; if (S.step === 2) validate(); render(); }
+    else if (act === 'drop-file') { dropFile(target); S.checked.clear(); S.sel = null; S.hover = null; if (S.step === 2) validate(); render(); }
   });
 
   // 分隔条：按住鼠标左键才能拖动，松开即停；可拖到任一侧完全隐藏，再拖回
@@ -1699,8 +1632,6 @@
         return;
       }
       S.step = 2; S.activeFile = 0; S.activeSheet = 0; S.sel = null; S.hover = null; S.checked.clear(); S.hidden.clear();
-      // 成本导入明细默认只显示异常
-      S.docSel.clear(); S.docQuery = ''; S.statusSel = 'bad'; S.msOpen = false;
       resetSplit();
       resetScroll(true);
     } finally {
@@ -1727,7 +1658,7 @@
       }
       // 写完移除已全部写入的文件，再进入导入结果页
       validate(); removeEmptyFiles(); validate();
-      S.step = 3;
+      S.step = 3; S.submitted = true;
       S.activeFile = Math.min(S.activeFile, Math.max(0, S.files.length - 1));
     } finally {
       S.busy = false; render();
@@ -1738,18 +1669,26 @@
     if (S && S.busy) return;
     closeBatch();
   }
+  // 第三页点【处理异常】：回到第二步的导入预览继续处理异常。已写入的费用行不再显示，已全部写入的文件在确认导入后已移除
+  function fixIssues() {
+    if (!S || S.busy || S.step !== 3) return;
+    S.step = 2; S.activeFile = 0; S.activeSheet = 0; S.sel = null; S.hover = null; S.checked.clear(); S.hidden.clear();
+    resetScroll(true); render();
+    // 选中第一条异常并滚到它，左侧源文件同步定位
+    const first = $('#bxBody tr.bx-row.st-bad'); if (first) locateRow(first.dataset.row);
+  }
   $('#bxNext').addEventListener('click', async () => {
     if (!S || S.busy) return;
     if (S.step === 1) { recognize(); return; }
-    await submit();
+    if (S.step === 2) await submit();
   });
   $('#bxBack').addEventListener('click', () => {
-    if (S.step === 3) { S.step = 2; S.statusSel = 'bad'; render(); return; }
     if (S.step !== 2) return;
+    // 确认导入过一次后（从第三页点【处理异常】回来），上一步回到第三页的导入结果；回到第一步会重新识别，已写入的状态就丢了
+    if (S.submitted) { S.step = 3; render(); return; }
     // 回到第一步：再次进入预览会重新识别
     for (const f of S.files) { f.docs = []; f.issues = []; f.type = null; if (f.status === 'ready') f.status = 'pending'; }
-    S.idx.doc = {}; S.idx.row = {}; S.checked = new Set(); S.docSel = new Set(); S.sel = null; S.hover = null; S.hidden.clear();
-    S.msOpen = false;
+    S.idx.doc = {}; S.idx.row = {}; S.checked = new Set(); S.sel = null; S.hover = null; S.hidden.clear();
     S.step = 1; render();
   });
   $('#bxClose').addEventListener('click', closeBatch);
