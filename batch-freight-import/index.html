@@ -1112,14 +1112,14 @@
   const orderOfFile = (fileId) => { const i = fileIdx(fileId); return i < 0 ? 1000 + Number(String(fileId).slice(1)) : i; };
   const bySource = (a, b) => orderOfFile(a.fileId) - orderOfFile(b.fileId) || a.sheetIdx - b.sheetIdx || a.rowNumber - b.rowNumber;
   // 只读费用行：和第二步的费用行同样的 19 列，没有勾选框，状态圆点只作标识；有问题的字段标红
-  function feeRowStatic(r, d) {
+  function feeRowStatic(r, d, showActions) {
     const tr = document.createElement('tr');
     tr.className = 'bx-row static st-' + r.status; tr.dataset.row = r.rowId;
     const v = r.v;
     const err = (field) => (r.issues.some((i) => i.level === 'block' && i.field === field) ? ' class="err"' : '');
     tr.innerHTML = `
       <td class="c-check">${statusDot(r)}</td>
-      <td class="c-action">${!r.written ? `<button class="bx-mini" type="button" data-repair-row="${r.rowId}" aria-label="操作 ${esc(d ? d.orderNo : '')}">操作</button>` : ''}</td>
+      ${showActions ? `<td class="c-action"><button class="bx-mini" type="button" data-repair-row="${r.rowId}" aria-label="操作 ${esc(d ? d.orderNo : '')}">操作</button></td>` : ''}
       <td class="c-order">${esc(d ? d.orderNo : '')}</td>
       <td class="ro">${esc(v.incomeExpense)}</td>
       <td${err('charge')}>${esc(v.charge || v.chargeRaw)}</td>
@@ -1141,14 +1141,17 @@
       <td title="${esc(v.remark || '')}">${esc(v.remark || '')}</td>`;
     return tr;
   }
-  // 一张只读表：表头克隆第二步费用表的表头（去掉全选框），异常行下面带原因
-  function staticTable(rows, emptyText) {
+  // 只读结果表：已导入费用无操作列，未导入异常保留逐行操作。
+  function staticTable(rows, emptyText, showActions = true) {
     const head = $('#bxTable thead tr').cloneNode(true); head.querySelector('input').remove();
-    const action = document.createElement('th'); action.className = 'c-action'; action.textContent = '操作'; head.children[0].after(action);
+    if (showActions) {
+      const action = document.createElement('th'); action.className = 'c-action'; action.textContent = '操作'; head.children[0].after(action);
+    }
     const widths = [46, 64, 140, 64, 104, 120, 120, 120, 92, 56, 60, 84, 96, 64, 80, 96, 58, 84, 92, 76, 140];
+    if (!showActions) widths.splice(1, 1);
     Array.from(head.children).forEach((th, i) => { th.style.width = widths[i] + 'px'; });
-    const body = rows.length ? rows.map((r) => feeRowStatic(r, docOf(r.docId)).outerHTML).join('')
-      : `<tr><td colspan="${COLSPAN + 1}" class="bx-empty"><div>${emptyText}</div></td></tr>`;
+    const body = rows.length ? rows.map((r) => feeRowStatic(r, docOf(r.docId), showActions).outerHTML).join('')
+      : `<tr><td colspan="${COLSPAN + (showActions ? 1 : 0)}" class="bx-empty"><div>${emptyText}</div></td></tr>`;
     return `<div class="preview-table-scroll bx-static-scroll"><table class="bx-table bx-result-table"><thead>${head.outerHTML}</thead><tbody>${body}</tbody></table></div>`;
   }
   function renderResult() {
@@ -1157,7 +1160,7 @@
     okRows.sort(bySource); badRows.sort(bySource);
     // 有异常时标题右侧给【处理异常】，进入第三步继续处理。
     $('#bxResult').innerHTML =
-      `<div class="bx-result-sec"><div class="bx-result-title">已导入成本明细<b>${okRows.length}条</b></div>${staticTable(okRows, '没有已导入的费用')}</div>` +
+      `<div class="bx-result-sec"><div class="bx-result-title">已导入成本明细<b>${okRows.length}条</b></div>${staticTable(okRows, '没有已导入的费用', false)}</div>` +
       `<div class="bx-result-sec"><div class="bx-result-title bad">未导入异常明细<b>${badRows.length}条</b>${badRows.length ? '<button class="fm-btn primary" id="bxHandle" type="button">处理异常</button>' : ''}</div>${staticTable(badRows, '没有异常的费用')}</div>`;
   }
 
