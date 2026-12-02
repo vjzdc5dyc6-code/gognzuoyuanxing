@@ -281,9 +281,6 @@
 
   /* 第四步复用相同编辑区，异常处理范围固定至本次确认写入。 */
   #batchFlow .bx-editor{display:flex;flex:1;flex-direction:column;min-height:0}
-  #batchFlow .bx-repair-docs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-height:108px;overflow:auto;padding:0 0 8px;color:#315c75;font-size:12px}
-  #batchFlow .bx-repair-docs[hidden]{display:none}
-  #batchFlow .bx-repair-docs>span{margin-right:4px;font-weight:600}
   #batchFlow .bx-result-title #bxHandle{margin-left:8px;height:30px;box-shadow:0 2px 6px #0c78c92b}
   #batchFlow button.bx-dot{border:0;padding:0;width:12px;height:12px;position:relative}
   #batchFlow button.bx-dot::after{content:'';position:absolute;inset:-6px}
@@ -443,7 +440,6 @@
 
     <section class="fp" id="bx2">
       <div class="bx-editor" id="bxEditor">
-      <div class="bx-repair-docs" id="bxRepairDocs" hidden aria-label="异常业务单据"></div>
       <div class="preview-file-tabs" id="bxTabs"></div>
       <div class="preview-split" id="bxSplit">
         <section class="file-preview-pane">
@@ -470,14 +466,14 @@
       </div>
     </section>
 
-    <section class="fp" id="bx3">
+    <section class="fp" id="bx3" aria-label="处理异常"></section>
+
+    <section class="fp" id="bx4" aria-label="导入结果">
       <div class="bx-result" id="bxResult"></div>
     </section>
 
-    <section class="fp" id="bx4" aria-label="处理异常"></section>
-
     <div class="fm-foot" id="bxFoot">
-      <div class="fm-steps"><div class="fs active" id="bxs1"><span class="n">1</span>导入文件</div><div class="fl"></div><div class="fs" id="bxs2"><span class="n">2</span>导入预览</div><div class="fl"></div><div class="fs" id="bxs3"><span class="n">3</span>导入结果</div><div class="fl"></div><div class="fs" id="bxs4"><span class="n">4</span>处理异常</div></div>
+      <div class="fm-steps"><div class="fs active" id="bxs1"><span class="n">1</span>导入文件</div><div class="fl"></div><div class="fs" id="bxs2"><span class="n">2</span>导入预览</div><div class="fl"></div><div class="fs" id="bxs3"><span class="n">3</span>处理异常</div><div class="fl"></div><div class="fs" id="bxs4"><span class="n">4</span>导入结果</div></div>
       <button class="fm-btn" id="bxBack" type="button" style="display:none">上一步</button>
       <button class="fm-btn primary" id="bxNext" type="button">下一步：导入预览</button>
       <button class="fm-btn primary" id="bxFinish" type="button" style="display:none">完成</button>
@@ -732,8 +728,8 @@
     return {
       id: 'B' + Date.now().toString(36).toUpperCase(), files: [], idx: { file: {}, doc: {}, row: {} },
       seq: { f: 0, d: 0, r: 0, i: 0 }, step: 1, activeFile: 0, activeSheet: 0, hover: null, fromPage: 'sale',
-      // repairRows 固定第四步的异常处理范围，修正后的行保留至确认写入，避免编辑时消失。
-      sel: null, checked: new Set(), repairRows: new Set(), repairFilter: null, repairOrder: null,
+      // repairRows 固定第三步的费用范围；逐行入口只包含所选费用，修正后保留至写入或删除。
+      sel: null, checked: new Set(), repairRows: new Set(),
       issues: [], sum: null, busy: false, done: false, srcIdx: {}, submitted: false, showIssues: false,
     };
   }
@@ -917,8 +913,8 @@
   const issuesOfRow = (r) => { const f = fileOf(r.fileId); const d = docOf(r.docId); return [...(f ? f.issues : []), ...(d ? d.issues : []), ...r.issues]; };
   const pendingRows = () => Object.values(S.idx.row).filter((r) => !r.deleted && !r.written);
   const repairRows = () => pendingRows().filter((r) => S.repairRows.has(r.rowId));
-  const rowInEditor = (r) => !r.deleted && !r.written && (S.step !== 4 || (S.repairRows.has(r.rowId) && (!S.repairFilter || S.repairFilter.has(r.rowId))));
-  const editorFiles = () => S.files.filter((f) => S.step !== 4 || f.docs.some((d) => allRows(d).some(rowInEditor)));
+  const rowInEditor = (r) => !r.deleted && !r.written && (S.step !== 3 || S.repairRows.has(r.rowId));
+  const editorFiles = () => S.files.filter((f) => S.step !== 3 || f.docs.some((d) => allRows(d).some(rowInEditor)));
   // 预览验证与确认导入共用入口；本函数只校验，不写入，不消费模拟写入失败。
   function validateForImport() { validate(); return S.sum; }
 
@@ -1070,27 +1066,27 @@
       $('#bxs' + i).classList.toggle('done', step > i);
       $('#bx' + i).classList.toggle('active', step === i);
     }
-    const editorHost = $('#' + (step === 4 ? 'bx4' : 'bx2'));
+    const editorHost = $('#' + (step === 3 ? 'bx3' : 'bx2'));
     if ($('#bxEditor').parentElement !== editorHost) editorHost.appendChild($('#bxEditor'));
-    // 底栏按钮：第一步【下一步】，第二步【上一步】【确认导入】，第三页只有【完成】
-    $('#bxBack').style.display = step === 2 || step === 4 ? 'inline-flex' : 'none';
-    $('#bxBack').textContent = step === 4 ? '返回导入结果' : '上一步';
-    $('#bxFinish').style.display = step === 3 ? 'inline-flex' : 'none';
+    // 底栏：第二步、第三步可确认导入；第四步结果页只有完成。
+    $('#bxBack').style.display = step === 2 || step === 3 ? 'inline-flex' : 'none';
+    $('#bxBack').textContent = step === 3 ? '查看导入结果' : '上一步';
+    $('#bxFinish').style.display = step === 4 ? 'inline-flex' : 'none';
     const next = $('#bxNext');
-    next.style.display = step === 3 ? 'none' : 'inline-flex';
+    next.style.display = step === 4 ? 'none' : 'inline-flex';
     if (step === 1) {
       next.textContent = '下一步：导入预览';
       next.disabled = S.busy || !S.files.length;
     } else {
       next.textContent = S.busy ? '提交中…' : '确认导入';
       // 弱校验（PRD）：校验通过的单据写入；只要还有未写入的费用就能点【确认导入】
-      next.disabled = S.busy || !S.sum.canSubmit;
+      next.disabled = S.busy || (step === 3 ? !repairRows().length : !S.sum.canSubmit);
     }
     if (step === 1) { renderFiles(); return; }
-    if (step === 3) { renderResult(); return; }
+    if (step === 4) { renderResult(); return; }
     const files = editorFiles();
     if (!files.includes(activeFile())) S.activeFile = files.length ? fileIdx(files[0].fileId) : -1;
-    renderRepairDocs(); renderTabs(); renderSource(); renderRight();
+    renderTabs(); renderSource(); renderRight();
   }
 
 
@@ -1110,7 +1106,7 @@
     $('#bxDemo').style.visibility = S.files.some((f) => f.demo) ? 'hidden' : '';
   }
 
-  // 第三步：两张只读费用表；异常明细额外提供前往第四步的操作入口。
+  // 第四步结果：两张只读费用表；异常明细提供前往第三步的操作入口。
   // 已写入的行（含已从页签移除的文件里的行）按文件、工作表、行号排序
   const orderOfFile = (fileId) => { const i = fileIdx(fileId); return i < 0 ? 1000 + Number(String(fileId).slice(1)) : i; };
   const bySource = (a, b) => orderOfFile(a.fileId) - orderOfFile(b.fileId) || a.sheetIdx - b.sheetIdx || a.rowNumber - b.rowNumber;
@@ -1158,23 +1154,10 @@
     const okRows = Object.values(S.idx.row).filter((r) => r.written);
     const badRows = pendingRows();
     okRows.sort(bySource); badRows.sort(bySource);
-    // 有异常时标题右侧给【处理异常】，回到第二步继续处理
+    // 有异常时标题右侧给【处理异常】，进入第三步继续处理。
     $('#bxResult').innerHTML =
       `<div class="bx-result-sec"><div class="bx-result-title">已导入成本明细<b>${okRows.length}条</b></div>${staticTable(okRows, '没有已导入的费用')}</div>` +
       `<div class="bx-result-sec"><div class="bx-result-title bad">未导入异常明细<b>${badRows.length}条</b>${badRows.length ? '<button class="fm-btn primary" id="bxHandle" type="button">处理异常</button>' : ''}</div>${staticTable(badRows, '没有异常的费用')}</div>`;
-  }
-
-  function renderRepairDocs() {
-    const host = $('#bxRepairDocs'); host.hidden = S.step !== 4;
-    if (S.step !== 4) return;
-    const groups = new Map();
-    for (const r of repairRows().sort(bySource)) {
-      const no = docOf(r.docId).orderNo;
-      if (!groups.has(no)) groups.set(no, []);
-      groups.get(no).push(r.rowId);
-    }
-    host.innerHTML = `<span>异常单据</span><button type="button" class="preview-file-tab${!S.repairFilter ? ' active' : ''}" data-repair-all>全部异常单据（${repairRows().length}条）</button>` +
-      [...groups].map(([no, ids]) => `<button type="button" class="preview-file-tab${S.repairFilter && S.repairOrder === no ? ' active' : ''}" data-repair-order="${esc(no)}">${esc(no || '业务编号为空')}（${ids.length}条）</button>`).join('');
   }
 
   function renderTabs() {
@@ -1250,7 +1233,7 @@
   };
   const taxLabel = (bp) => (bp % 100 === 0 ? String(bp / 100) : (bp / 100).toFixed(2)) + '%';
   // 第二步：当前文件里未写入、未删除的全部费用行，按源文件顺序（工作表、行号）排列，和左侧文件预览的行顺序一致，便于左右对照
-  // 异常标识和原因只在从第三页【处理异常】进来时显示（S.showIssues）；从第一步进来时不显示状态，是否异常以【确认导入】后的导入结果为准
+  // 初次预览隐藏状态；预览验证或进入第三步后显示状态。异常原因由交互气泡展示。
   function renderRows(f) {
     const body = $('#bxBody'); body.innerHTML = '';
     const visible = [];
@@ -1351,13 +1334,14 @@
   function resetScroll(horizontal) {
     for (const id of ['bxSource', 'bxScroll']) { const el = $('#' + id); if (!el) continue; el.scrollTop = 0; if (horizontal) el.scrollLeft = 0; }
   }
-  // 定位：切到对应文件，选中费用行（深色），左右两侧同步滚动；这一行的异常原因保持展开
+  // 用户点击源文件行时定位并切换选中；同一费用再次单击取消选中。
   function locateRow(rowId) {
     const r = rowOf(rowId); if (!r) return;
-    S.activeFile = fileIdx(r.fileId); S.activeSheet = r.sheetIdx; S.sel = rowId; S.hover = null;
+    if (!rowInEditor(r)) return;
+    S.activeFile = fileIdx(r.fileId); S.activeSheet = r.sheetIdx; S.hover = null;
     S.checked.clear();
     render(); scrollRightTo(rowId); scrollSourceTo(rowId);
-    showIssueBubble(rowId, $(`#bxBody tr[data-row="${rowId}"] .bx-dot`), true);
+    selectFeeRow(rowId, $(`#bxBody tr[data-row="${rowId}"] .bx-dot`), false);
   }
 
   function statusDot(r) {
@@ -1374,7 +1358,7 @@
   }
   function showIssueBubble(rowId, anchor, pinned) {
     const r = rowOf(rowId);
-    if (!r || !anchor || r.status !== 'bad' || !(S.showIssues || S.step === 3)) return;
+    if (!r || !anchor || r.status !== 'bad' || !(S.showIssues || S.step === 4)) return;
     const list = issuesOfRow(r); if (!list.length) return;
     const bubble = $('#bxIssueBubble');
     bubble.innerHTML = `<strong>异常原因</strong>${list.map((it) => `<div>${esc(it.message)}</div>`).join('')}`;
@@ -1394,12 +1378,13 @@
     hideIssueBubble();
   }
   function selectFeeRow(rowId, anchor, editing) {
-    hideIssueBubble(); S.sel = rowId;
-    $$('.bx-row').forEach((tr) => tr.classList.toggle('sel', tr.dataset.row === rowId));
-    const r = rowOf(rowId); const f = activeFile();
+    const cancel = !editing && S.sel === rowId;
+    hideIssueBubble(); S.sel = cancel ? null : rowId;
+    $$('.bx-row').forEach((tr) => tr.classList.toggle('sel', tr.dataset.row === S.sel));
+    const r = S.sel ? rowOf(S.sel) : null; const f = activeFile();
     $$('#bxSource tr.data').forEach((tr) => tr.classList.toggle('sel', !!r && !!f && r.fileId === f.fileId && tr.dataset.src === `${r.sheetIdx}:${r.rowNumber}`));
-    if (!editing) showIssueBubble(rowId, anchor, true);
-    if (S.step === 2 || S.step === 4) scrollSourceTo(rowId);
+    if (!editing && !cancel) showIssueBubble(rowId, anchor, true);
+    if (S.step === 2 || S.step === 3) scrollSourceTo(rowId);
   }
   // 悬浮联动：鼠标停在费用行上时，左侧源文件里对应的识别位置浅色高亮并保持可见；选中为深色
   function setHover(rowId) {
@@ -1577,7 +1562,7 @@
   function syncActionButtons() {
     // 勾选费用行后只能删除（批量编辑已删除）
     $('#bxDel').disabled = S.busy || !checkedRows().length;
-    $('#bxValidate').disabled = S.busy || !pendingRows().length;
+    $('#bxValidate').disabled = S.busy || !(S.step === 3 ? repairRows().length : pendingRows().length);
   }
   function syncRowChecks() {
     const rows = $$('#bxBody tr.bx-row'); const all = $('#bxAll');
@@ -1593,7 +1578,7 @@
     }
     editRow(tr.dataset.row, e.target);
   });
-  // 点击单元格只选中；异常行的原因默认展开，点击状态圆点隐藏，再点恢复。点进输入框和下拉框时不重绘，避免抢焦点
+  // 点击费用行切换选中；选中异常行保持气泡，再次点击取消。编辑字段时隐藏气泡且不重绘。
   $('#bxTable').addEventListener('click', (e) => {
     const tr = e.target.closest('tr.bx-row'); if (!tr) return;
     const r = rowOf(tr.dataset.row); if (!r) return;
@@ -1632,20 +1617,15 @@
   $('#bxDel').addEventListener('click', () => { deleteRows(checkedRows().map((r) => r.rowId)); });
   $('#bxValidate').addEventListener('click', previewValidate);
   $('#bxFloat').addEventListener('click', () => { const f = activeFile(); if (f) openPreview(f.fileId); });
-  // 第三页点【完成】：结束导入，关闭页签回到发起页
+  // 第四步点【完成】：验证未导入费用，确认后结束导入。
   $('#bxFinish').addEventListener('click', finishImport);
-  // 第三页点【处理异常】：回到第二步的导入预览继续处理异常
+  // 第四步结果页的处理入口前往第三步异常处理。
   $('#bxResult').addEventListener('click', (e) => {
     if (e.target.closest('#bxHandle')) { fixIssues(); return; }
     const action = e.target.closest('[data-repair-row]');
     if (action) { fixIssues(action.dataset.repairRow); return; }
     const tr = e.target.closest('tr.bx-row');
     if (tr) selectFeeRow(tr.dataset.row, tr.querySelector('.bx-dot'), false);
-  });
-  $('#bxRepairDocs').addEventListener('click', (e) => {
-    const button = e.target.closest('[data-repair-order], [data-repair-all]'); if (!button) return;
-    selectRepairOrder(button.hasAttribute('data-repair-all') ? null : button.dataset.repairOrder);
-    S.sel = null; S.checked.clear(); S.hover = null; resetScroll(true); render();
   });
   root.addEventListener('mouseover', (e) => {
     const dot = e.target.closest('[data-issue-row]'); if (dot) showIssueBubble(dot.dataset.issueRow, dot, false);
@@ -1661,8 +1641,8 @@
   });
   root.addEventListener('focusout', (e) => { if (e.target.closest('[data-issue-row]')) restorePinnedIssue(); });
   document.addEventListener('pointerdown', () => { if (S) hideIssueBubble(); });
-  root.addEventListener('scroll', hideIssueBubble, true);
-  window.addEventListener('resize', hideIssueBubble);
+  root.addEventListener('scroll', restorePinnedIssue, true);
+  window.addEventListener('resize', restorePinnedIssue);
   $('#bxFinishNo').addEventListener('click', cancelFinish);
   $('#bxFinishYes').addEventListener('click', () => { if (S && !S.busy) closeBatch(); });
 
@@ -1679,7 +1659,7 @@
     const btn = e.target.closest('[data-act]'); if (!btn) return;
     const act = btn.dataset.act; const target = btn.dataset.target;
     if (act === 'preview-file') openPreview(target);
-    else if (act === 'drop-file') { dropFile(target); S.checked.clear(); S.sel = null; S.hover = null; if (S.step === 2 || S.step === 4) validate(); render(); }
+    else if (act === 'drop-file') { dropFile(target); S.checked.clear(); S.sel = null; S.hover = null; if (S.step === 2 || S.step === 3) validate(); render(); }
   });
 
   // 分隔条：按住鼠标左键才能拖动，松开即停；可拖到任一侧完全隐藏，再拖回
@@ -1794,11 +1774,14 @@
       S.busy = false; render();
     }
   }
-  // 确认导入（PRD 弱校验）：校验通过的单据逐单写入（写入失败待重试的也再写一次），然后进入第三页「导入结果」
+  // 确认导入：校验后写入本次范围；首次有异常进入第三步，其余情况进入第四步结果。
   async function submit() {
     if (!S || S.busy) return;
     validateForImport();
     if (!S.sum.canSubmit) return;
+    const fromStep = S.step;
+    const scope = fromStep === 3 ? new Set(S.repairRows) : null;
+    if (scope && !repairRows().length) return;
     hideIssueBubble(); closeFloats();
     S.busy = true; render();
     try {
@@ -1808,7 +1791,7 @@
       const now = new Date();
       const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
       for (const d of importDocsOf()) {
-        for (const r of liveRows(d)) {
+        for (const r of liveRows(d).filter((r) => !scope || scope.has(r.rowId))) {
           // 模拟写入：HCSEHC26091374 第一次写入失败（每次打开导入只失败一次），重试后成功
           if (!r.writeFailed && d.orderNo === 'HCSEHC26091374' && !S.mockFailed) { S.mockFailed = true; r.writeFailed = true; continue; }
           r.creator = CURRENT_USER; r.createTime = stamp; r.written = true; r.writeFailed = false;
@@ -1816,13 +1799,15 @@
       }
       // 写完移除已全部写入的文件，再进入导入结果页
       validate(); removeEmptyFiles(); validate();
-      S.step = 3; S.submitted = true;
+      S.step = 4; S.submitted = true; S.sel = null; S.hover = null;
       S.activeFile = Math.min(S.activeFile, Math.max(0, S.files.length - 1));
+      // 首次确认有异常则进入第三步；无异常跳过第三步，直接展示第四步结果。
+      if (fromStep === 2 && pendingRows().length) prepareRepair();
     } finally {
       S.busy = false; render();
     }
   }
-  // 第三页点【完成】：结束导入，关闭页签回到发起页
+  // 第四步点【完成】：验证未导入费用，确认后结束导入。
   function finishImport() {
     if (!S || S.busy) return;
     validateForImport(); hideIssueBubble();
@@ -1833,43 +1818,44 @@
   }
   function cancelFinish() {
     if (!S) return;
-    $('#bxFinishMask').hidden = true; S.step = 3; closeFloats(); render(); $('#bxFinish').focus();
+    $('#bxFinishMask').hidden = true; S.step = 4; closeFloats(); render(); $('#bxFinish').focus();
   }
   function previewValidate() {
-    if (!S || S.busy || ![2, 4].includes(S.step)) return;
+    if (!S || S.busy || ![2, 3].includes(S.step)) return;
     validateForImport(); S.showIssues = true; render();
     toast(`验证完成：正常 ${S.sum.ok} 条，异常 ${S.sum.bad} 条；费用尚未写入业务单据`);
   }
-  function selectRepairOrder(orderNo) {
-    S.repairOrder = orderNo;
-    S.repairFilter = orderNo === null ? null : new Set(repairRows().filter((r) => docOf(r.docId).orderNo === orderNo).map((r) => r.rowId));
-    const first = repairRows().find(rowInEditor);
-    if (first) S.activeFile = fileIdx(first.fileId);
+  function prepareRepair(rowId) {
+    const rows = pendingRows();
+    const target = rowId ? rows.find((r) => r.rowId === rowId) : null;
+    if (rowId && !target) return false;
+    S.repairRows = new Set((target ? [target] : rows).map((r) => r.rowId));
+    if (!S.repairRows.size) return false;
+    const first = target || rows[0];
+    S.step = 3; S.activeFile = fileIdx(first.fileId); S.activeSheet = first.sheetIdx;
+    S.sel = null; S.hover = null; S.checked.clear(); S.showIssues = true;
+    resetScroll(true); hideIssueBubble();
+    return true;
   }
-  // 第三页点【处理异常】：回到第二步的导入预览继续处理异常，这时才显示异常标识和异常原因。已写入的费用行不再显示，已全部写入的文件在确认导入后已移除
+  // 结果页批量入口带出全部待处理费用；逐行操作只带出该费用，不自动选中或展开气泡。
   function fixIssues(rowId) {
-    if (!S || S.busy || S.step !== 3) return;
+    if (!S || S.busy || S.step !== 4) return;
     validateForImport();
-    S.repairRows = new Set(pendingRows().map((r) => r.rowId));
-    if (!S.repairRows.size) return;
-    const target = rowId && S.repairRows.has(rowId) ? rowOf(rowId) : null;
-    S.step = 4; S.activeSheet = 0; S.sel = null; S.hover = null; S.checked.clear(); S.showIssues = true;
-    selectRepairOrder(target ? docOf(target.docId).orderNo : null);
-    resetScroll(true); render();
-    // 选中第一条异常并滚到它，左侧源文件同步定位
-    const first = target || repairRows().find(rowInEditor); if (first) locateRow(first.rowId);
+    if (!prepareRepair(rowId)) return;
+    render();
+    if (rowId) { scrollRightTo(rowId); scrollSourceTo(rowId); }
   }
   $('#bxNext').addEventListener('click', async () => {
     if (!S || S.busy) return;
     if (S.step === 1) { recognize(); return; }
-    if (S.step === 2 || S.step === 4) await submit();
+    if (S.step === 2 || S.step === 3) await submit();
   });
   $('#bxBack').addEventListener('click', () => {
     if (!S || S.busy) return;
-    if (S.step === 4) { closeFloats(); S.step = 3; S.sel = null; S.hover = null; S.checked.clear(); render(); return; }
+    if (S.step === 3) { closeFloats(); S.step = 4; S.sel = null; S.hover = null; S.checked.clear(); render(); return; }
     if (S.step !== 2) return;
     // 确认导入过一次后（从第三页点【处理异常】回来），上一步回到第三页的导入结果；回到第一步会重新识别，已写入的状态就丢了
-    if (S.submitted) { S.step = 3; render(); return; }
+    if (S.submitted) { S.step = 4; render(); return; }
     // 回到第一步：再次进入预览会重新识别
     for (const f of S.files) { f.docs = []; f.issues = []; f.type = null; if (f.status === 'ready') f.status = 'pending'; }
     S.idx.doc = {}; S.idx.row = {}; S.checked = new Set(); S.sel = null; S.hover = null;
