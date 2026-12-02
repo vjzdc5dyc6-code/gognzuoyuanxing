@@ -451,7 +451,7 @@
           <div class="preview-pane-title">
             <span>成本导入明细 <small id="bxRightName"></small></span><button class="bx-mini" id="bxMaxDetail" type="button">全屏预览</button>
           </div>
-          <div class="preview-actions"><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button><button class="fm-btn" id="bxValidate" type="button">预览验证费用</button></div>
+          <div class="preview-actions"><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button><button class="fm-btn" id="bxValidate" type="button" style="display:none">预览验证费用</button></div>
           <div class="preview-table-scroll" id="bxScroll">
             <table class="bx-table" id="bxTable">
               <thead><tr>
@@ -1068,9 +1068,10 @@
     }
     const editorHost = $('#' + (step === 3 ? 'bx3' : 'bx2'));
     if ($('#bxEditor').parentElement !== editorHost) editorHost.appendChild($('#bxEditor'));
-    // 底栏：第二步、第三步可确认导入；第四步结果页只有完成。
-    $('#bxBack').style.display = step === 2 || step === 3 ? 'inline-flex' : 'none';
-    $('#bxBack').textContent = step === 3 ? '查看导入结果' : '上一步';
+    // 第二步验证费用，第三步确认导入；返回入口只保留在第二步。
+    $('#bxBack').style.display = step === 2 ? 'inline-flex' : 'none';
+    $('#bxBack').textContent = '上一步';
+    $('#bxValidate').style.display = step === 3 ? 'inline-flex' : 'none';
     $('#bxFinish').style.display = step === 4 ? 'inline-flex' : 'none';
     const next = $('#bxNext');
     next.style.display = step === 4 ? 'none' : 'inline-flex';
@@ -1078,9 +1079,9 @@
       next.textContent = '下一步：导入预览';
       next.disabled = S.busy || !S.files.length;
     } else {
-      next.textContent = S.busy ? '提交中…' : '确认导入';
-      // 弱校验（PRD）：校验通过的单据写入；只要还有未写入的费用就能点【确认导入】
-      next.disabled = S.busy || (step === 3 ? !repairRows().length : !S.sum.canSubmit);
+      next.textContent = S.busy ? (step === 2 ? '验证中…' : '提交中…') : (step === 2 ? '验证费用' : '确认导入');
+      // 异常范围被删除完后，仍可确认并进入结果页。
+      next.disabled = S.busy || (step === 2 && !S.sum.canSubmit);
     }
     if (step === 1) { renderFiles(); return; }
     if (step === 4) { renderResult(); return; }
@@ -1764,7 +1765,7 @@
         return;
       }
       S.step = 2; S.activeFile = 0; S.activeSheet = 0; S.sel = null; S.hover = null; S.checked.clear();
-      // 从第一步进入导入预览：不显示费用项的状态和异常原因，是否异常以【确认导入】后的导入结果为准
+      // 从第一步进入导入预览：不显示费用项的状态和异常原因，是否异常以【验证费用】后的导入结果为准
       S.showIssues = false;
       resetSplit();
       resetScroll(true);
@@ -1776,12 +1777,14 @@
   }
   // 确认导入：校验后写入本次范围；首次有异常进入第三步，其余情况进入第四步结果。
   async function submit() {
-    if (!S || S.busy) return;
+    if (!S || S.busy || ![2, 3].includes(S.step)) return;
     validateForImport();
-    if (!S.sum.canSubmit) return;
     const fromStep = S.step;
     const scope = fromStep === 3 ? new Set(S.repairRows) : null;
-    if (scope && !repairRows().length) return;
+    if (scope && !repairRows().length) {
+      closeFloats(); S.step = 4; S.sel = null; S.hover = null; S.checked.clear(); render(); return;
+    }
+    if (!S.sum.canSubmit) return;
     hideIssueBubble(); closeFloats();
     S.busy = true; render();
     try {
@@ -1821,7 +1824,7 @@
     $('#bxFinishMask').hidden = true; S.step = 4; closeFloats(); render(); $('#bxFinish').focus();
   }
   function previewValidate() {
-    if (!S || S.busy || ![2, 3].includes(S.step)) return;
+    if (!S || S.busy || S.step !== 3) return;
     validateForImport(); S.showIssues = true; render();
     toast(`验证完成：正常 ${S.sum.ok} 条，异常 ${S.sum.bad} 条；费用尚未写入业务单据`);
   }
@@ -1852,9 +1855,8 @@
   });
   $('#bxBack').addEventListener('click', () => {
     if (!S || S.busy) return;
-    if (S.step === 3) { closeFloats(); S.step = 4; S.sel = null; S.hover = null; S.checked.clear(); render(); return; }
     if (S.step !== 2) return;
-    // 确认导入过一次后（从第三页点【处理异常】回来），上一步回到第三页的导入结果；回到第一步会重新识别，已写入的状态就丢了
+    // 已提交过的预览返回结果页，保留写入状态。
     if (S.submitted) { S.step = 4; render(); return; }
     // 回到第一步：再次进入预览会重新识别
     for (const f of S.files) { f.docs = []; f.issues = []; f.type = null; if (f.status === 'ready') f.status = 'pending'; }
