@@ -122,12 +122,13 @@
   #batchFlow .upload-final strong{font-size:16px;color:#1f587e}
   #batchFlow .upload-final p{margin:8px 0 16px;color:#55697a}
   #batchFlow .upload-final input{display:none}
-  #batchFlow .bx-files{display:flex;align-items:flex-start;gap:12px;margin-top:12px}
-  #batchFlow .file-final{flex:1;min-width:0;display:none;flex-direction:column;gap:8px}
+  #batchFlow .bx-files{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:12px;width:100%;box-sizing:border-box}
+  #batchFlow .file-final{flex:0 0 auto;width:100%;min-width:0;display:none;flex-direction:column;gap:8px}
   #batchFlow .file-final.show{display:flex}
-  #batchFlow .file-chip{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px 4px 12px;border:1px solid #d5e5ed;border-radius:4px;background:#f8fbfd;color:#315c75}
+  #batchFlow .file-chip{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;min-height:36px;padding:4px 8px 4px 12px;border:1px solid #d5e5ed;border-radius:4px;background:#f8fbfd;color:#315c75}
   #batchFlow .file-chip:hover{background:#eaf6fb;border-color:#8dc7e4}
-  #batchFlow .file-chip-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #batchFlow .file-chip-name{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:20px}
+  #batchFlow .file-chip .bx-mini{flex:0 0 auto}
   #batchFlow .file-chip.failed .file-chip-name{color:#b3261e}
   #batchFlow .file-chip-remove{flex:0 0 auto;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:#5d7284;font-size:18px;line-height:1;cursor:pointer;padding:0}
   #batchFlow .file-chip-remove:hover{background:#f6d8da;color:#c64e58}
@@ -136,7 +137,7 @@
   #batchFlow .preview-table-scroll{container-type:inline-size}
   #batchFlow .bx-empty>div{position:sticky;left:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;height:120px;max-width:100cqw;padding:0 16px;text-align:center;white-space:normal;line-height:1.7}
   #batchFlow .bx-empty.reason>div{justify-content:flex-start;padding:12px 12px 12px 50px;text-align:left}
-  #batchFlow .bx-demo{flex:0 0 auto;height:28px;padding:0 10px;border:0;background:transparent;color:#0c78c9;font-size:12px;cursor:pointer}
+  #batchFlow .bx-demo{flex:0 0 auto;align-self:flex-start;height:28px;padding:0 10px;border:0;background:transparent;color:#0c78c9;font-size:12px;cursor:pointer}
   /* 第一步：导入模板下载与查看 */
   #batchFlow a.bx-mini{display:inline-flex;align-items:center;text-decoration:none}
   /* 通用小件 */
@@ -201,16 +202,16 @@
   #batchFlow .bx-total-help:focus-visible{outline:2px solid #66b5dd;outline-offset:2px}
   #batchFlow .preview-table-scroll{flex:1;min-height:0;margin:8px 12px 12px;border:1px solid #e1ebf1;border-radius:3px;overflow:auto}
   #batchFlow .bx-table{--bx-order-left:46px;table-layout:fixed;width:100%;min-width:1792px;font-size:12px;border-collapse:separate;border-spacing:0}
-  #batchFlow .bx-table th,#batchFlow .bx-table td{box-sizing:border-box;height:34px;padding:0 4px;border-bottom:1px solid #ebf0f3;border-right:1px solid #f0f4f7;white-space:nowrap;background:#fff}
-  #batchFlow .bx-table th{position:sticky;top:0;z-index:5;height:32px;background:#eef5f8;color:#506c7d;font-weight:600;text-align:left}
-  #batchFlow .bx-table .fee-input{width:100%;height:28px;box-sizing:border-box;border:1px solid #cbdde7;border-radius:3px;padding:0 5px;color:#2a536c;background:#fff;font-size:12px}
-  #batchFlow .bx-table select.fee-input{appearance:auto;padding:0 2px}
+  #batchFlow .bx-table th,#batchFlow .bx-table td{box-sizing:border-box;height:34px;padding:0 4px;border-bottom:1px solid #ebf0f3;border-right:1px solid #f0f4f7;white-space:nowrap;background:#fff;text-align:center;vertical-align:middle}
+  #batchFlow .bx-table th{position:sticky;top:0;z-index:5;height:32px;background:#eef5f8;color:#506c7d;font-weight:600;text-align:center}
+  #batchFlow .bx-table .fee-input{width:100%;height:28px;box-sizing:border-box;border:1px solid #cbdde7;border-radius:3px;padding:0 5px;color:#2a536c;background:#fff;font-size:12px;font-family:inherit;text-align:center}
+  #batchFlow .bx-table select.fee-input{appearance:auto;padding:0 2px;text-align:center;text-align-last:center}
   #batchFlow .bx-table .fee-input:focus{outline:none;border-color:#66b5dd}
   #batchFlow .bx-table .fee-input.err{border-color:#ef7277;background:#fff5f5}
   #batchFlow .bx-table .fee-input:disabled{color:#6b7f8f;background:transparent;border-color:transparent;text-decoration:line-through}
   /* 不可编辑的列（结算方向、税额）：只显示文字 */
-  #batchFlow .bx-table td.ro{color:#2a536c;overflow:hidden;text-overflow:ellipsis}
-  /* 列宽按字段规格表的 19 列（加勾选列共 20 列）：勾选列与业务编号固定在左侧，横向滚动时归属始终可见；总宽 1792，明细全屏（1906 宽视口）仍能一屏放完 */
+  #batchFlow .bx-table td.ro{color:#2a536c;overflow:visible;text-overflow:clip}
+  /* 初始列宽由字段规格提供，渲染后按表头、完整值及控件留白统一扩展。 */
   #batchFlow .bx-table th.c-check{width:46px}
   #batchFlow .bx-table th.c-order{width:140px}
   #batchFlow .bx-table th:nth-child(3){width:64px}
@@ -230,9 +231,9 @@
   #batchFlow .bx-table th:nth-child(17){width:84px}
   #batchFlow .bx-table th:nth-child(18){width:92px}
   #batchFlow .bx-table th:nth-child(19){width:76px}
-  /* 备注可能较长，输入框内可横向滚动，悬停显示全文 */
+  /* 备注与其他文本列一样按完整内容扩展，不使用省略号。 */
   #batchFlow .bx-table th:nth-child(20){width:140px}
-  /* 额外空间只分给备注列，固定列保持声明宽度，表头与数据共享同一偏移。 */
+  /* 无费用的空表使用默认宽度；实际明细的全部列宽由 fitFeeColumns 设置。 */
   #batchFlow .bx-table th:last-child{width:auto}
   #batchFlow .bx-table .c-check,#batchFlow .bx-table .c-order{position:sticky;left:0;z-index:1}
   #batchFlow .bx-table .c-check{text-align:center}
@@ -283,7 +284,7 @@
   /* 只读表：高度随行数增长，最多 360px（约 8 行），再多内部滚动 */
   #batchFlow .bx-static-scroll{max-height:360px}
   /* 只读行：文字列超长省略；不响应悬浮；状态圆点居中、只作标识；有问题的字段标红 */
-  #batchFlow .bx-row.static td{color:#2a536c;overflow:hidden;text-overflow:ellipsis}
+  #batchFlow .bx-row.static td{color:#2a536c;overflow:visible;text-overflow:clip;white-space:pre-wrap;overflow-wrap:anywhere;line-height:20px}
   #batchFlow .bx-row.static:hover td,#batchFlow .bx-row.static:hover td.c-check,#batchFlow .bx-row.static:hover td.c-order{background:#fff}
   #batchFlow .bx-row.static .bx-dot{margin-left:0;cursor:default}
   #batchFlow .bx-table .bx-row td.err,#batchFlow .bx-table .bx-row:hover td.err,#batchFlow .bx-table .bx-row.sel td.err{color:#b3261e;background:#fff1f0}
@@ -1116,7 +1117,7 @@
       item.innerHTML = `<span class="file-chip-name" title="${esc(f.name)}${why ? '：' + esc(why) : ''}">${i + 1}. ${esc(f.name)}</span><button class="bx-mini" type="button" data-act="preview-file" data-target="${f.fileId}">预览</button><button class="file-chip-remove" type="button" data-act="drop-file" data-target="${f.fileId}" aria-label="删除 ${esc(f.name)}">×</button>`;
       list.appendChild(item);
     });
-    $('#bxDemo').style.visibility = S.files.some((f) => f.demo) ? 'hidden' : '';
+    $('#bxDemo').style.display = S.files.some((f) => f.demo) ? 'none' : '';
   }
 
   // 第三步结果：两张只读费用表；异常明细提供返回第二步预览的操作入口。
@@ -1178,6 +1179,32 @@
       : `<tr><td colspan="${COLSPAN + (showActions ? 1 : 0)}" class="bx-empty"><div>${emptyText}</div></td></tr>`;
     return `<div class="preview-table-scroll bx-static-scroll"><table class="bx-table bx-result-table${showActions ? ' has-actions' : ''}"><thead>${head.outerHTML}</thead><tbody>${body}</tbody></table></div>`;
   }
+  // 列宽以完整显示值计算；不压缩固定列，表格超出面板时由外层横向滚动。
+  function fitFeeColumns(table) {
+    const head = table.tHead.rows[0];
+    const widths = [46, 140, 84, 104, 120, 120, 120, 100, 64, 76, 112, 112, 72, 96, 112, 72, 124, 112, 88, 160];
+    if (table.classList.contains('has-actions')) widths.splice(1, 0, 64);
+    const context = typeof CanvasRenderingContext2D === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+    const textWidth = (value, element) => {
+      if (context) context.font = getComputedStyle(element).font || '12px sans-serif';
+      return Math.max(0, ...String(value).split(/\r?\n/).map((line) => context ? context.measureText(line).width : Array.from(line).length * 12));
+    };
+    const rows = Array.from(table.tBodies[0].rows).filter((tr) => tr.classList.contains('bx-row'));
+    Array.from(head.cells).forEach((th, i) => {
+      if (th.classList.contains('c-check') || th.classList.contains('c-action')) return;
+      widths[i] = Math.max(widths[i], Math.ceil(textWidth(th.textContent, th) + 24));
+      for (const tr of rows) {
+        const cell = tr.cells[i], input = cell.querySelector('.fee-input');
+        const value = input ? input.tagName === 'SELECT' ? input.selectedOptions[0]?.textContent || '' : input.value : cell.textContent;
+        // 下拉箭头、控件边框与单元格边距均计入宽度。
+        const extra = input ? input.tagName === 'SELECT' ? 44 : 28 : 24;
+        widths[i] = Math.max(widths[i], Math.ceil(textWidth(value, input || cell) + extra));
+      }
+    });
+    Array.from(head.cells).forEach((th, i) => { th.style.width = widths[i] + 'px'; });
+    const total = widths.reduce((a, b) => a + b, 0) + 'px';
+    table.style.width = total; table.style.minWidth = total;
+  }
   function renderResult() {
     const okRows = Object.values(S.idx.row).filter((r) => r.written);
     const badRows = pendingRows();
@@ -1186,6 +1213,7 @@
     $('#bxResult').innerHTML =
       `<div class="bx-result-sec"><div class="bx-result-title">已导入成本明细<b>${okRows.length}条</b></div>${staticTable(okRows, '没有已导入的费用', false)}</div>` +
       `<div class="bx-result-sec"><div class="bx-result-title bad">未导入异常明细<b>${badRows.length}条</b>${badRows.length ? '<button class="fm-btn primary" id="bxHandle" type="button">处理异常</button>' : ''}</div>${staticTable(badRows, '没有异常的费用')}</div>`;
+    $$('#bxResult .bx-table').forEach(fitFeeColumns);
   }
 
   function renderTabs() {
@@ -1296,6 +1324,7 @@
     all.checked = visible.length > 0 && visible.every((id) => S.checked.has(id));
     all.indeterminate = !all.checked && visible.some((id) => S.checked.has(id));
     syncActionButtons();
+    fitFeeColumns($('#bxTable'));
   }
   function feeRow(r, d) {
     const tr = document.createElement('tr');
@@ -1644,6 +1673,8 @@
     }
     editRow(tr.dataset.row, e.target);
   });
+  // 输入中的长文本也即时扩展列宽，不重绘或改变尚未提交的编辑值。
+  $('#bxTable').addEventListener('input', (e) => { if (e.target.matches('.fee-input')) fitFeeColumns($('#bxTable')); });
   // 点击费用行切换选中；选中异常行保持气泡，再次点击取消。编辑字段时隐藏气泡且不重绘。
   $('#bxTable').addEventListener('click', (e) => {
     const tr = e.target.closest('tr.bx-row'); if (!tr) return;
