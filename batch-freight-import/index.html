@@ -204,7 +204,7 @@
   #batchFlow .bx-table .fee-input:focus{outline:none;border-color:#66b5dd}
   #batchFlow .bx-table .fee-input.err{border-color:#ef7277;background:#fff5f5}
   #batchFlow .bx-table .fee-input:disabled{color:#6b7f8f;background:transparent;border-color:transparent;text-decoration:line-through}
-  /* 不可编辑的列（收支类型、税额）：只显示文字 */
+  /* 不可编辑的列（结算方向、税额）：只显示文字 */
   #batchFlow .bx-table td.ro{color:#2a536c;overflow:hidden;text-overflow:ellipsis}
   /* 列宽按字段规格表的 19 列（加勾选列共 20 列）：勾选列与业务编号固定在左侧，横向滚动时归属始终可见；总宽 1792，明细全屏（1906 宽视口）仍能一屏放完 */
   #batchFlow .bx-table th.c-check{width:46px}
@@ -451,12 +451,12 @@
           <div class="preview-pane-title">
             <span>成本导入明细 <small id="bxRightName"></small></span><button class="bx-mini" id="bxMaxDetail" type="button">全屏预览</button>
           </div>
-          <div class="preview-actions"><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button><button class="fm-btn" id="bxValidate" type="button" style="display:none">预览验证费用</button></div>
+          <div class="preview-actions"><button class="fm-btn" id="bxAdd" type="button" title="本次导入最多新增10行">新增</button><button class="fm-btn danger" id="bxDel" type="button" disabled>删除</button></div>
           <div class="preview-table-scroll" id="bxScroll">
             <table class="bx-table" id="bxTable">
               <thead><tr>
                 <th class="c-check"><input type="checkbox" id="bxAll" aria-label="全选当前显示的费用"></th>
-                <th class="c-order">业务编号</th><th>收支类型</th><th>费用名称</th><th>结算对象</th><th>结算代理</th><th>开票抬头</th><th>是否需要开票</th><th>单位</th><th>数量</th><th>单价</th><th>不含税金额</th><th>税率</th><th>税额</th><th>含税金额</th><th>币种</th><th>汇率</th><th>单价是否含税</th><th>国内国外</th><th>备注</th>
+                <th class="c-order">业务编号</th><th>结算方向</th><th>费用名称</th><th>结算对象</th><th>结算代理</th><th>开票抬头</th><th>是否需要开票</th><th>单位</th><th>数量</th><th>单价</th><th>不含税金额</th><th>税率</th><th>税额</th><th>含税金额</th><th>币种</th><th>汇率</th><th>单价是否含税</th><th>国内国外</th><th>备注</th>
               </tr></thead>
               <tbody id="bxBody"></tbody>
             </table>
@@ -478,6 +478,13 @@
   </div>
 
   <div class="bx-issue-bubble" id="bxIssueBubble" role="status" hidden></div>
+  <div class="bx-float-mask bx-confirm-mask" id="bxSubmitMask" hidden>
+    <div class="bx-confirm" role="alertdialog" aria-modal="true" aria-labelledby="bxSubmitTitle" aria-describedby="bxSubmitMessage" tabindex="-1">
+      <strong id="bxSubmitTitle">确认提交</strong>
+      <p id="bxSubmitMessage">本次导入文件异常明细尚未处理完毕，请确认是否提交。</p>
+      <div class="bx-confirm-actions"><button class="fm-btn" id="bxSubmitCancel" type="button">取消</button><button class="fm-btn primary" id="bxSubmitConfirm" type="button">提交</button></div>
+    </div>
+  </div>
   <div class="bx-float-mask bx-confirm-mask" id="bxFinishMask" hidden>
     <div class="bx-confirm" role="alertdialog" aria-modal="true" aria-labelledby="bxFinishTitle" aria-describedby="bxFinishMessage" tabindex="-1">
       <strong id="bxFinishTitle">确认完成操作</strong>
@@ -585,6 +592,7 @@
 
   /* ================= 模拟主数据（演示用，未接真实接口） ================= */
   const MAX_FILES = 10;
+  const MAX_ADDED_ROWS = 10;
   const CURRENT_USER = '王江哲';
   const ORDERS = [
     { no: 'HCSEHC26091371', status: '已解锁', customer: '浙江美瑞嘉科技有限公司' },
@@ -616,8 +624,8 @@
   const DOMESTIC = ['国内', '国外'];
   // 是否需要开票、单价是否含税：固定选项 是 / 否，默认是
   const YES_NO = ['是', '否'];
-  // 收支类型固定为应付，不可编辑
-  const INCOME_EXPENSE = '应付';
+  // 结算方向默认为应付费用，不可编辑
+  const INCOME_EXPENSE = '应付费用';
   const CURRENCIES = ['RMB', 'USD', 'HKD', 'EUR', 'JPY'];
   // 汇率以 1e8 为单位的整数保存，避免浮点误差
   const RATES = { RMB: 100000000, USD: 712000000, HKD: 92000000, EUR: 778000000, JPY: 4800000 };
@@ -727,7 +735,7 @@
       seq: { f: 0, d: 0, r: 0, i: 0 }, step: 1, activeFile: 0, activeSheet: 0, hover: null, fromPage: 'sale',
       // previewRows 固定本次预览范围；首次包含全部费用，结果页逐行入口仅包含该费用。
       sel: null, checked: new Set(), previewRows: new Set(),
-      issues: [], sum: null, busy: false, done: false, srcIdx: {}, submitted: false, showIssues: false,
+      issues: [], sum: null, busy: false, done: false, srcIdx: {}, submitted: false, showIssues: false, confirmingSubmit: false,
     };
   }
   // 每个文件各自一份对方账单号（互相隔离），由用户分别填写
@@ -910,9 +918,10 @@
   const issuesOfRow = (r) => { const f = fileOf(r.fileId); const d = docOf(r.docId); return [...(f ? f.issues : []), ...(d ? d.issues : []), ...r.issues]; };
   const pendingRows = () => Object.values(S.idx.row).filter((r) => !r.deleted && !r.written);
   const previewRows = () => pendingRows().filter((r) => S.previewRows.has(r.rowId));
+  const addedRowsCount = () => Object.values(S.idx.row).filter((r) => r.manualAdded && !r.deleted).length;
   const rowInEditor = (r) => !r.deleted && !r.written && (S.step !== 2 || S.previewRows.has(r.rowId));
   const editorFiles = () => S.files.filter((f) => S.step !== 2 || f.docs.some((d) => allRows(d).some(rowInEditor)));
-  // 预览验证与确认导入共用入口；本函数只校验，不写入，不消费模拟写入失败。
+  // 进入预览与提交验证共用入口；这里只更新费用状态，不写入，不消费模拟写入失败。
   function validateForImport() { validate(); return S.sum; }
 
   function validate() {
@@ -951,7 +960,7 @@
     for (const f of S.files) {
       if (!f.type) continue;
       const fileRows = f.docs.flatMap((d) => allRows(d));
-      f.parsed.forEach((x, sheetIdx) => { for (const r of fileRows) if (r.sheetIdx === sheetIdx) S.srcIdx[f.fileId + '|' + sheetIdx + '|' + r.rowNumber] = r.rowId; });
+      f.parsed.forEach((x, sheetIdx) => { for (const r of fileRows) if (!r.manualAdded && r.sheetIdx === sheetIdx) S.srcIdx[f.fileId + '|' + sheetIdx + '|' + r.rowNumber] = r.rowId; });
     }
 
     // 业务单据（PRD 5.3）：业务编号在系统中不存在，或处于不可编辑状态
@@ -1012,23 +1021,22 @@
     S.issues = issues.concat(...S.files.map((f) => f.issues), ...S.files.flatMap((f) => f.docs.map((d) => d.issues)), ...Object.values(S.idx.row).map((r) => r.issues));
     const blocks = S.issues.filter(issueInScope).length;
 
-    // 汇总与导入门禁（PRD 弱校验）：校验通过的单据可以写入（含写入失败待重试的），校验异常的不写入；按整个批次计算，不看当前页签
-    let total = 0, ok = 0, bad = 0, cny = 0, written = 0, failed = 0; const importDocs = []; let importRows = 0;
+    // 仅汇总费用校验状态；目标单据是否可录入留到用户异常确认后的第三阶段判断。
+    let total = 0, ok = 0, bad = 0, cny = 0, written = 0, failed = 0;
     for (const id in S.idx.row) if (S.idx.row[id].written) written++;
     for (const f of S.files) {
       if (!fileReady(f) || f.issues.length) continue;
       for (const d of f.docs) {
         const rows = liveRows(d);
         if (!rows.length) continue;
-        if (!d.issues.length && rows.every((r) => r.clean)) { importDocs.push(d.docId); importRows += rows.length; }
         for (const r of rows) { total++; if (r.status === 'ok') ok++; else bad++; if (r.writeFailed) failed++; cny += r.v.cnyCents || 0; }
       }
     }
-    // canSubmit：还有未写入的费用就可以点【确认导入】（没有可写入的行时也会进入导入结果页看异常）
-    S.sum = { blocks, total, ok, bad, cny, written, failed, scopeDocs: importDocs.length, importDocs, importRows, canSubmit: total > 0 };
+    S.sum = { blocks, total, ok, bad, cny, written, failed };
   }
-  // 本次可以写入的单据（校验全部通过）
-  const importDocsOf = () => (S.sum.importDocs || []).map(docOf).filter(Boolean);
+  // 第三阶段：异常确认通过后，才判断目标单据是否可录入。
+  const importDocsOf = () => S.files.filter((f) => fileReady(f) && !f.issues.length).flatMap((f) => f.docs)
+    .filter((d) => d.order && !NON_EDITABLE.includes(d.order.status) && !d.issues.length && liveRows(d).length && liveRows(d).every((r) => r.clean));
   // 同一文件内业务编号相同的费用行必须归入同一个单据
   function mergeDocs() {
     for (const f of S.files) {
@@ -1064,7 +1072,6 @@
       $('#bx' + i).classList.toggle('active', step === i);
     }
     // 上传、预览、结果三步；预览保留原异常处理页的编辑与校验功能。
-    $('#bxValidate').style.display = step === 2 ? 'inline-flex' : 'none';
     $('#bxFinish').style.display = step === 3 ? 'inline-flex' : 'none';
     const next = $('#bxNext');
     next.style.display = step === 3 ? 'none' : 'inline-flex';
@@ -1072,9 +1079,9 @@
       next.textContent = '导入预览';
       next.disabled = S.busy || !S.files.length;
     } else {
-      next.textContent = S.busy ? '提交中…' : '确认导入';
+      next.textContent = S.busy ? '提交中…' : '提交验证';
       // 全部费用被删除后，仍可确认进入结果页。
-      next.disabled = S.busy;
+      next.disabled = S.busy || S.confirmingSubmit;
     }
     if (step === 1) { renderFiles(); return; }
     if (step === 3) { renderResult(); return; }
@@ -1274,7 +1281,7 @@
     const num = (val, digits) => (val == null ? '' : dec(val, digits));
     // 状态圆点只在显示异常状态时输出
     const dot = S.showIssues ? statusDot(r) : '';
-    // 列顺序按字段规格表：业务编号、收支类型、费用名称、结算对象、结算代理、开票抬头、是否需要开票、单位、数量、单价、不含税金额、税率、税额、含税金额、币种、汇率、单价是否含税、国内国外、备注
+    // 列顺序按字段规格表：业务编号、结算方向、费用名称、结算对象、结算代理、开票抬头、是否需要开票、单位、数量、单价、不含税金额、税率、税额、含税金额、币种、汇率、单价是否含税、国内国外、备注
     tr.innerHTML = `
       <td class="c-check"><input type="checkbox" class="row-check" aria-label="选择费用"${S.checked.has(r.rowId) ? ' checked' : ''}>${dot}</td>
       <td class="c-order">${selectHtml('bx-order', ORDER_NOS, d.orderNo, false)}</td>
@@ -1403,6 +1410,7 @@
 
   // 编辑费用行：金额字段互相联动（正反算见 recalc）
   function editRow(rowId, el) {
+    if (!S || S.busy || S.confirmingSubmit || S.step !== 2) return;
     const r = rowOf(rowId); if (!r) return;
     const v = r.v; const val = el.value; const cls = el.classList;
     if (cls.contains('bx-order')) { moveRow(r, val.trim().toUpperCase()); mergeDocs(); cleanupDocs(); S.sel = rowId; validate(); render(); return; }
@@ -1439,8 +1447,40 @@
     cur.rows = cur.rows.filter((id) => id !== r.rowId); target.rows.push(r.rowId);
     r.docId = target.docId; r.manual = true;
   }
-  // 成本导入明细只支持编辑和删除，不再新增费用；一份文件的费用行全部删除后，文件从页签和文件列表里移除（PRD 5.3），撤销时放回
+  // 每次在当前文件末尾新增一行；原文件行数不受新增十行上限影响。
+  function addFeeRow() {
+    if (!S || S.busy || S.confirmingSubmit || S.step !== 2) return;
+    const f = activeFile();
+    if (!f || !fileReady(f)) return;
+    if (addedRowsCount() >= MAX_ADDED_ROWS) { toast('本次导入最多新增10行费用'); return; }
+    const t = TEMPLATES[f.type], c = chargeOf(t.fixed.charge);
+    let d = f.docs.find((x) => !x.orderNo);
+    if (!d) {
+      d = { docId: 'D' + (++S.seq.d), fileId: f.fileId, orderNo: '', rows: [], issues: [], order: null };
+      f.docs.push(d); S.idx.doc[d.docId] = d;
+    }
+    const sheetIdx = Math.max(0, f.sheets.length - 1);
+    const rowNumber = f.docs.flatMap(allRows).filter((r) => r.sheetIdx === sheetIdx).reduce((n, r) => Math.max(n, r.rowNumber), f.sheets[sheetIdx].rows.length) + 1;
+    const v = {
+      partner: t.fixed.partner, agent: t.fixed.agent, chargeRaw: '', charge: t.fixed.charge,
+      qtyMilli: 1000, priceMicro: null, grossCents: null, netCents: null, taxCents: null,
+      currency: 'RMB', rate8: RATES.RMB, cnyCents: null, taxRateBp: c.tax * 100, unit: c.unit,
+      invoiceTitle: t.fixed.title || t.fixed.partner, invoiceManual: true,
+      needInvoice: YES_NO[0], priceTaxIncl: YES_NO[0], domForeign: '国内', incomeExpense: INCOME_EXPENSE, settleType: '票结',
+      remark: '', amountInvalid: false, amountRaw: '', qtyInvalid: false, qtyRaw: '1',
+    };
+    const rowId = 'R' + (++S.seq.r);
+    const r = { rowId, docId: d.docId, fileId: f.fileId, sheet: f.sheets[sheetIdx].name, sheetIdx, rowNumber,
+      v, key: 'manual-' + rowId, manual: true, manualAdded: true, deleted: false, written: false, writeFailed: false,
+      issues: [], sig: '', origGross: null, fileName: f.name, status: 'bad', creator: '', createTime: '' };
+    r.sig = sigOf(r); d.rows.push(rowId); S.idx.row[rowId] = r; S.previewRows.add(rowId);
+    S.sel = null; S.hover = null; S.checked.clear(); S.activeSheet = sheetIdx;
+    validate(); render(); scrollRightTo(rowId);
+    const input = $('#bxBody [data-row="' + rowId + '"] .bx-order'); if (input) input.focus();
+  }
+  // 删除后文件无待处理费用时移除；撤销会检查新增行上限。
   function deleteRows(ids) {
+    if (!S || S.busy || S.confirmingSubmit || S.step !== 2) return;
     let n = 0;
     for (const id of ids) { const r = rowOf(id); if (!r || r.deleted || r.written) continue; r.deleted = true; S.checked.delete(id); n++; }
     if (!n) return;
@@ -1448,6 +1488,9 @@
     const removed = removeEmptyFiles();
     validate(); render();
     toast(`已删除 ${n} 条费用` + (removed.length ? `，${removed.map((x) => x.f.name).join('、')}已移除` : ''), { label: '撤销', fn: () => {
+      if (!S || S.busy || S.confirmingSubmit || S.step !== 2) return;
+      const restoreAdded = ids.map(rowOf).filter((r) => r && r.deleted && r.manualAdded).length;
+      if (addedRowsCount() + restoreAdded > MAX_ADDED_ROWS) { toast('本次导入最多新增10行费用，请先删除多余新增行后再撤销'); return; }
       for (const id of ids) { const r = rowOf(id); if (r) r.deleted = false; }
       // 撤销时把移除的文件放回原来的位置
       for (const x of removed.slice().sort((a, b) => a.index - b.index)) { S.files.splice(Math.min(x.index, S.files.length), 0, x.f); S.idx.file[x.f.fileId] = x.f; }
@@ -1470,7 +1513,8 @@
 
   // 关闭全部浮窗；明细全屏关闭时把明细栏放回左右分栏
   function closeFloats() {
-    hideIssueBubble(); $('#bxFinishMask').hidden = true;
+    hideIssueBubble(); $('#bxFinishMask').hidden = true; $('#bxSubmitMask').hidden = true;
+    if (S) S.confirmingSubmit = false;
     for (const id of ['bxDetailMask', 'bxPreviewMask']) $('#' + id).hidden = true;
     restoreDetailPane();
   }
@@ -1558,8 +1602,8 @@
   /* ================= 事件绑定 ================= */
   function syncActionButtons() {
     // 勾选费用行后只能删除（批量编辑已删除）
-    $('#bxDel').disabled = S.busy || !checkedRows().length;
-    $('#bxValidate').disabled = S.busy || !previewRows().length;
+    $('#bxDel').disabled = S.busy || S.confirmingSubmit || !checkedRows().length;
+    $('#bxAdd').disabled = S.busy || S.confirmingSubmit || !activeFile() || addedRowsCount() >= MAX_ADDED_ROWS;
   }
   function syncRowChecks() {
     const rows = $$('#bxBody tr.bx-row'); const all = $('#bxAll');
@@ -1598,6 +1642,11 @@
   });
   document.addEventListener('keydown', (e) => {
     if (!S) return;
+    if (!$('#bxSubmitMask').hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); cancelSubmit(); }
+      if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('#bxSubmitCancel') ? $('#bxSubmitConfirm') : $('#bxSubmitCancel')).focus(); }
+      return;
+    }
     if (!$('#bxFinishMask').hidden) {
       if (e.key === 'Escape') { e.preventDefault(); cancelFinish(); }
       if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('#bxFinishNo') ? $('#bxFinishYes') : $('#bxFinishNo')).focus(); }
@@ -1612,7 +1661,9 @@
 
   $('#bxMaxDetail').addEventListener('click', openDetailFull);
   $('#bxDel').addEventListener('click', () => { deleteRows(checkedRows().map((r) => r.rowId)); });
-  $('#bxValidate').addEventListener('click', previewValidate);
+  $('#bxAdd').addEventListener('click', addFeeRow);
+  $('#bxSubmitCancel').addEventListener('click', cancelSubmit);
+  $('#bxSubmitConfirm').addEventListener('click', () => { if (S && S.confirmingSubmit && !$('#bxSubmitMask').hidden) submit(true); });
   $('#bxFloat').addEventListener('click', () => { const f = activeFile(); if (f) openPreview(f.fileId); });
   // 第三步点【完成】：验证未导入费用，确认后结束导入。
   $('#bxFinish').addEventListener('click', finishImport);
@@ -1772,15 +1823,18 @@
       S.busy = false; render();
     }
   }
-  // 确认导入：再次校验后写入本次预览范围，然后展示第三步结果。
-  async function submit() {
-    if (!S || S.busy || S.step !== 2) return;
-    validateForImport();
+  // 顺序一：更新费用校验状态；顺序二：异常费用需用户确认；顺序三：判断单据可录入性并写入。
+  async function submit(confirmed = false) {
+    if (!S || S.busy || S.step !== 2 || (S.confirmingSubmit && !confirmed) || (confirmed && !S.confirmingSubmit)) return;
+    validateForImport(); S.showIssues = true;
+    if (!confirmed && previewRows().some((r) => r.status === 'bad')) {
+      hideToast(); S.confirmingSubmit = true; render();
+      $('#bxSubmitMask').hidden = false; $('#bxSubmitCancel').focus(); return;
+    }
     const scope = new Set(S.previewRows);
     if (!previewRows().length) {
       closeFloats(); S.step = 3; S.submitted = true; S.sel = null; S.hover = null; S.checked.clear(); render(); return;
     }
-    if (!S.sum.canSubmit) return;
     hideIssueBubble(); closeFloats();
     S.busy = true; render();
     try {
@@ -1789,6 +1843,7 @@
       // 落到单据费用列表时赋值创建人和创建时间
       const now = new Date();
       const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      // 异常确认已完成，此时才选择可录入的单据并执行费用写入。
       for (const d of importDocsOf()) {
         for (const r of liveRows(d).filter((r) => scope.has(r.rowId))) {
           // 模拟写入：HCSEHC26091374 第一次写入失败（每次打开导入只失败一次），重试后成功
@@ -1817,11 +1872,9 @@
     if (!S) return;
     $('#bxFinishMask').hidden = true; S.step = 3; closeFloats(); render(); $('#bxFinish').focus();
   }
-  function previewValidate() {
+  function cancelSubmit() {
     if (!S || S.busy || S.step !== 2) return;
-    validateForImport(); S.showIssues = true; render();
-    const rows = previewRows();
-    toast(`验证完成：正常 ${rows.filter((r) => r.status === 'ok').length} 条，异常 ${rows.filter((r) => r.status === 'bad').length} 条；费用尚未写入业务单据`);
+    $('#bxSubmitMask').hidden = true; S.confirmingSubmit = false; render(); $('#bxNext').focus();
   }
   function preparePreview(rowId) {
     const rows = pendingRows();
