@@ -236,7 +236,10 @@
   #batchFlow .bx-table th:last-child{width:auto}
   #batchFlow .bx-table .c-check,#batchFlow .bx-table .c-order{position:sticky;left:0;z-index:1}
   #batchFlow .bx-table .c-check{text-align:center}
-  #batchFlow .bx-table .c-check input{width:14px;height:14px;margin:0;vertical-align:middle}
+  #batchFlow .bx-table .c-check input{width:14px;height:14px;margin:0;vertical-align:middle;flex:0 0 14px;accent-color:#0c78c9;cursor:pointer}
+  #batchFlow .bx-row-controls{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  #batchFlow .bx-status-slot{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:12px;height:14px;flex:0 0 12px}
+  #batchFlow .bx-status-slot .bx-dot{margin:0;flex:0 0 auto}
   #batchFlow .bx-table .c-order{left:var(--bx-order-left)}
   #batchFlow .bx-table th.c-check,#batchFlow .bx-table th.c-order{z-index:6}
   /* 悬浮浅色、选中深色 */
@@ -283,13 +286,13 @@
   #batchFlow .bx-row.static td{color:#2a536c;overflow:hidden;text-overflow:ellipsis}
   #batchFlow .bx-row.static:hover td,#batchFlow .bx-row.static:hover td.c-check,#batchFlow .bx-row.static:hover td.c-order{background:#fff}
   #batchFlow .bx-row.static .bx-dot{margin-left:0;cursor:default}
-  #batchFlow .bx-row.static td.err{color:#b3261e;background:#fff5f5}
+  #batchFlow .bx-table .bx-row td.err,#batchFlow .bx-table .bx-row:hover td.err,#batchFlow .bx-table .bx-row.sel td.err{color:#b3261e;background:#fff1f0}
+  #batchFlow .bx-table td.err .fee-input{border-color:#ef7277;background:#fff1f0}
 
   /* 预览页沿用原异常处理编辑区，费用范围固定至本次确认写入。 */
   #batchFlow .bx-editor{display:flex;flex:1;flex-direction:column;min-height:0}
   #batchFlow .bx-result-title #bxHandle{margin-left:8px;height:30px;box-shadow:0 2px 6px #0c78c92b}
-  #batchFlow button.bx-dot{border:0;padding:0;width:12px;height:12px;position:relative}
-  #batchFlow button.bx-dot::after{content:'';position:absolute;inset:-6px}
+  #batchFlow button.bx-dot{appearance:none;border:0;padding:0;width:12px;height:12px;position:relative}
   #batchFlow button.bx-dot:focus-visible{outline:2px solid #0c78c9;outline-offset:4px}
   #batchFlow .bx-result-table{min-width:1792px}
   #batchFlow .bx-result-table.has-actions{--bx-order-left:110px;min-width:1856px}
@@ -461,7 +464,7 @@
           <div class="preview-table-scroll" id="bxScroll">
             <table class="bx-table" id="bxTable">
               <thead><tr>
-                <th class="c-check"><input type="checkbox" id="bxAll" aria-label="全选当前显示的费用"></th>
+                <th class="c-check"><span class="bx-row-controls"><input type="checkbox" id="bxAll" aria-label="全选当前显示的费用"><span class="bx-status-slot" aria-hidden="true"></span></span></th>
                 <th class="c-order">业务编号</th><th>结算方向</th><th>费用名称</th><th>结算对象</th><th>结算代理</th><th>开票抬头</th><th>是否需要开票</th><th>单位</th><th>数量</th><th>单价</th><th>不含税金额</th><th>税率</th><th>税额</th><th>含税金额</th><th>币种</th><th>汇率</th><th>单价是否含税</th><th>国内国外</th><th>备注</th>
               </tr></thead>
               <tbody id="bxBody"></tbody>
@@ -654,7 +657,7 @@
       required: ['系统单号', '开票抬头', '总金额'], itemKeys: { 系统单号: 'order', 开票抬头: 'titleText', 总金额: 'amountText' },
     },
   };
-  const ISSUE_FIELD = { R_PARTNER: 'partner', R_AGENT: 'agent', R_CHARGE: 'charge', R_AMOUNT: 'gross', R_QTY: 'qty', R_CURRENCY: 'currency' };
+  const ISSUE_FIELD = { D_MISSING: 'order', D_NOTFOUND: 'order', D_CLOSED: 'order', R_PARTNER: 'partner', R_AGENT: 'agent', R_CHARGE: 'charge', R_AMOUNT: 'gross', R_QTY: 'qty', R_CURRENCY: 'currency' };
 
   /* ================= 演示文件（模拟数据） ================= */
   const SF_H = ['序号', '日期', '运单号码', '寄件地区', '到件地区', '对方公司名称', '计费重量', '产品类型', '付款方式', '费用(元)', '折扣/促销', '应付金额', '经手人', '服务', '销售', '系统单号'];
@@ -1120,39 +1123,51 @@
   // 已写入的行（含已从页签移除的文件里的行）按文件、工作表、行号排序
   const orderOfFile = (fileId) => { const i = fileIdx(fileId); return i < 0 ? 1000 + Number(String(fileId).slice(1)) : i; };
   const bySource = (a, b) => orderOfFile(a.fileId) - orderOfFile(b.fileId) || a.sheetIdx - b.sheetIdx || a.rowNumber - b.rowNumber;
-  // 只读费用行：和第二步的费用行同样的 19 列，没有勾选框，状态圆点只作标识；有问题的字段标红
+  // 文件、单据、费用三级原因中能定位到字段的部分，统一标红对应单元格和输入控件。
+  function markIssueCells(tr, r, visible) {
+    if (!visible || r.status !== 'bad') return;
+    const issues = issuesOfRow(r).filter((i) => i.level === 'block' && i.field);
+    for (const cell of tr.querySelectorAll('[data-field]')) {
+      const matches = issues.filter((i) => i.field === cell.dataset.field);
+      if (!matches.length) continue;
+      cell.classList.add('err'); cell.title = matches.map((i) => i.message).join('；');
+      const input = cell.querySelector('.fee-input');
+      if (input) { input.classList.add('err'); input.setAttribute('aria-invalid', 'true'); }
+    }
+  }
+  // 只读费用行：和第二步的费用行同样的 19 列，没有勾选框；有问题的字段标红
   function feeRowStatic(r, d, showActions) {
     const tr = document.createElement('tr');
     tr.className = 'bx-row static st-' + r.status; tr.dataset.row = r.rowId;
     const v = r.v;
-    const err = (field) => (r.issues.some((i) => i.level === 'block' && i.field === field) ? ' class="err"' : '');
     tr.innerHTML = `
-      <td class="c-check">${statusDot(r)}</td>
+      <td class="c-check"><span class="bx-status-slot">${statusDot(r)}</span></td>
       ${showActions ? `<td class="c-action"><button class="bx-mini" type="button" data-repair-row="${r.rowId}" aria-label="操作 ${esc(d ? d.orderNo : '')}">操作</button></td>` : ''}
-      <td class="c-order">${esc(d ? d.orderNo : '')}</td>
+      <td class="c-order" data-field="order">${esc(d ? d.orderNo : '')}</td>
       <td class="ro">${esc(v.incomeExpense)}</td>
-      <td${err('charge')}>${esc(v.charge || v.chargeRaw)}</td>
-      <td${err('partner')}>${esc(v.partner)}</td>
-      <td${err('agent')}>${esc(v.agent)}</td>
+      <td data-field="charge">${esc(v.charge || v.chargeRaw)}</td>
+      <td data-field="partner">${esc(v.partner)}</td>
+      <td data-field="agent">${esc(v.agent)}</td>
       <td>${esc(v.invoiceTitle)}</td>
       <td>${esc(v.needInvoice)}</td>
       <td>${esc(v.unit)}</td>
-      <td${err('qty')}>${v.qtyMilli == null ? esc(v.qtyRaw || '') : dec(v.qtyMilli, 3)}</td>
+      <td data-field="qty">${v.qtyMilli == null ? esc(v.qtyRaw || '') : dec(v.qtyMilli, 3)}</td>
       <td>${v.priceMicro == null ? '' : dec(v.priceMicro, 6)}</td>
       <td>${plain(v.netCents)}</td>
       <td>${taxLabel(v.taxRateBp)}</td>
       <td class="ro">${plain(v.taxCents)}</td>
-      <td${err('gross')}>${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}</td>
-      <td>${esc(v.currency)}</td>
+      <td data-field="gross">${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}</td>
+      <td data-field="currency">${esc(v.currency)}</td>
       <td>${dec(v.rate8, 8)}</td>
       <td>${esc(v.priceTaxIncl)}</td>
       <td>${esc(v.domForeign)}</td>
       <td title="${esc(v.remark || '')}">${esc(v.remark || '')}</td>`;
+    markIssueCells(tr, r, true);
     return tr;
   }
   // 只读结果表：已导入费用无操作列，未导入异常保留逐行操作。
   function staticTable(rows, emptyText, showActions = true) {
-    const head = $('#bxTable thead tr').cloneNode(true); head.querySelector('input').remove();
+    const head = $('#bxTable thead tr').cloneNode(true); head.querySelector('.c-check').replaceChildren();
     if (showActions) {
       const action = document.createElement('th'); action.className = 'c-action'; action.textContent = '操作'; head.children[0].after(action);
     }
@@ -1287,33 +1302,32 @@
     tr.className = 'bx-row st-' + r.status + (r.rowId === S.sel ? ' sel' : '');
     tr.dataset.row = r.rowId;
     const v = r.v;
-    // 不显示异常状态时，有问题的输入框也不标红
-    const err = (field) => (S.showIssues && r.issues.some((i) => i.level === 'block' && i.field === field) ? ' err' : '');
     const num = (val, digits) => (val == null ? '' : dec(val, digits));
     // 状态圆点只在显示异常状态时输出
     const dot = S.showIssues ? statusDot(r) : '';
     // 列顺序按字段规格表：业务编号、结算方向、费用名称、结算对象、结算代理、开票抬头、是否需要开票、单位、数量、单价、不含税金额、税率、税额、含税金额、币种、汇率、单价是否含税、国内国外、备注
     tr.innerHTML = `
-      <td class="c-check"><input type="checkbox" class="row-check" aria-label="选择费用"${S.checked.has(r.rowId) ? ' checked' : ''}>${dot}</td>
-      <td class="c-order">${selectHtml('bx-order', ORDER_NOS, d.orderNo, false)}</td>
+      <td class="c-check"><span class="bx-row-controls"><input type="checkbox" class="row-check" aria-label="选择费用"${S.checked.has(r.rowId) ? ' checked' : ''}>${dot ? `<span class="bx-status-slot">${dot}</span>` : ''}</span></td>
+      <td class="c-order" data-field="order">${selectHtml('bx-order', ORDER_NOS, d.orderNo, false)}</td>
       <td class="ro">${esc(v.incomeExpense)}</td>
-      <td>${selectHtml('bx-charge', CHARGE_NAMES, v.charge || v.chargeRaw, false, !!err('charge'))}</td>
-      <td>${selectHtml('bx-partner', PARTNERS, v.partner, false, !!err('partner'))}</td>
-      <td>${selectHtml('bx-agent', PARTNERS, v.agent, false, !!err('agent'))}</td>
+      <td data-field="charge">${selectHtml('bx-charge', CHARGE_NAMES, v.charge || v.chargeRaw, false)}</td>
+      <td data-field="partner">${selectHtml('bx-partner', PARTNERS, v.partner, false)}</td>
+      <td data-field="agent">${selectHtml('bx-agent', PARTNERS, v.agent, false)}</td>
       <td>${selectHtml('bx-title', INVOICE_TITLES, v.invoiceTitle, false)}</td>
       <td>${selectHtml('bx-invoice', YES_NO, v.needInvoice, false)}</td>
       <td>${selectHtml('bx-unit', UNITS, v.unit, false)}</td>
-      <td><input class="fee-input bx-qty${err('qty')}" value="${v.qtyMilli == null ? esc(v.qtyRaw || '') : dec(v.qtyMilli, 3)}"></td>
+      <td data-field="qty"><input class="fee-input bx-qty" value="${v.qtyMilli == null ? esc(v.qtyRaw || '') : dec(v.qtyMilli, 3)}"></td>
       <td><input class="fee-input bx-price" value="${num(v.priceMicro, 6)}"></td>
       <td><input class="fee-input bx-net" value="${plain(v.netCents)}"></td>
       <td>${selectHtml('bx-tax', TAX_LABELS, taxLabel(v.taxRateBp), false)}</td>
       <td class="ro">${plain(v.taxCents)}</td>
-      <td><input class="fee-input bx-gross${err('gross')}" value="${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}"></td>
-      <td>${selectHtml('bx-cur', CURRENCIES, v.currency, false)}</td>
+      <td data-field="gross"><input class="fee-input bx-gross" value="${v.grossCents == null ? esc(v.amountRaw || '') : plain(v.grossCents)}"></td>
+      <td data-field="currency">${selectHtml('bx-cur', CURRENCIES, v.currency, false)}</td>
       <td><input class="fee-input bx-rate" value="${num(v.rate8, 8)}"></td>
       <td>${selectHtml('bx-ptax', YES_NO, v.priceTaxIncl, false)}</td>
       <td>${selectHtml('bx-dom', DOMESTIC, v.domForeign, false)}</td>
       <td><input class="fee-input bx-remark" aria-label="备注" title="${esc(v.remark || '')}" value="${esc(v.remark || '')}"></td>`;
+    markIssueCells(tr, r, S.showIssues);
     return tr;
   }
 
