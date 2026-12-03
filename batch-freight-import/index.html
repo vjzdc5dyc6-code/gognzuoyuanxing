@@ -122,8 +122,6 @@
   /* 通用小件 */
   #batchFlow .bx-mini{height:24px;padding:0 9px;border:1px solid #bdd5e2;border-radius:3px;background:#fff;color:#0c78c9;font-size:12px;white-space:nowrap;cursor:pointer}
   #batchFlow .bx-mini:hover{background:#eaf6fb}
-  #batchFlow .bx-mini.danger{color:#b3261e;border-color:#f0c4c4}
-  #batchFlow .bx-mini.danger:hover{background:#fdecec}
   #batchFlow .bx-mini:disabled{color:#b5c3cc;border-color:#dbe5eb;cursor:not-allowed;background:#fff}
   #batchFlow .bx-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;line-height:18px;white-space:nowrap;vertical-align:middle}
   #batchFlow .bx-badge.block{background:#fdecec;color:#b3261e}
@@ -366,7 +364,7 @@
       <div class="preview-file-toolbar"><div class="preview-file-tabs" id="bxTabs" aria-label="源文件"></div><button class="fm-btn primary" id="bxImportFile" type="button" aria-haspopup="dialog">导入文件</button></div>
       <div class="preview-split" id="bxSplit">
         <section class="file-preview-pane">
-          <div class="preview-pane-title"><span>文件预览 <small id="bxSrcName"></small></span><button class="bx-mini danger" id="bxRemoveFile" type="button" aria-label="移除当前文件" title="移除当前文件" hidden>移除</button><button class="bx-mini" id="bxFloat" type="button">全屏预览</button></div>
+          <div class="preview-pane-title"><span>文件预览 <small id="bxSrcName"></small></span><button class="bx-mini" id="bxFloat" type="button">全屏预览</button></div>
           <div class="bx-src-wrap" id="bxSource"></div>
         </section>
         <button class="preview-drawer-toggle" id="bxToggle" type="button" aria-label="拖动调整左右宽度" title="拖动调整左右宽度"></button>
@@ -668,16 +666,6 @@
     const f = Object.assign({ fileId: 'F' + (++S.seq.f), status: 'pending', error: '', sheets: null, docs: [], file: null, url: '' }, entry);
     S.files.push(f); S.idx.file[f.fileId] = f;
     return f;
-  }
-  function dropFile(fileId) {
-    const f = fileOf(fileId);
-    if (!f) return;
-    if (f.url) { URL.revokeObjectURL(f.url); S.previewUrls.delete(f.url); }
-    f.docs.forEach((d) => { d.rows.forEach((rid) => { delete S.idx.row[rid]; }); delete S.idx.doc[d.docId]; });
-    S.files.splice(fileIdx(fileId), 1);
-    delete S.idx.file[fileId];
-    S.activeFile = Math.min(S.activeFile, Math.max(0, S.files.length - 1));
-    S.checked.clear(); S.sel = null;
   }
 
   const text = (c) => String(c == null ? '' : c).trim();
@@ -982,8 +970,6 @@
     const f = activeFile(); const wrap = $('#bxSource');
     $('#bxSrcName').textContent = f ? `（${f.name}）` : '';
     $('#bxFloat').hidden = !f || (!f.sheets && !f.url);
-    $('#bxRemoveFile').hidden = !f || f.docs.flatMap(allRows).some((r) => r.written);
-    $('#bxRemoveFile').disabled = !!S.busy || S.confirmingSubmit;
     const key = f ? f.fileId + ':' + f.status : '';
     if (wrap.dataset.file === key) return;
     wrap.dataset.file = key;
@@ -1640,11 +1626,6 @@
     closeFeeFilter();
     $('#bxUploadMask').hidden = false;
     $('#bxPick').focus();
-  });
-  $('#bxRemoveFile').addEventListener('click', () => {
-    const file = activeFile();
-    if (!file || S.busy || S.confirmingSubmit || file.docs.flatMap(allRows).some((r) => r.written)) return;
-    dropFile(file.fileId); validate(); render();
   });
   function addPicked(list) {
     if (!S || S.busy || S.confirmingSubmit) return;
