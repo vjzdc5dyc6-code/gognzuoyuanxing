@@ -127,8 +127,19 @@
   #batchFlow .bx-badge.block{background:#fdecec;color:#b3261e}
   #batchFlow .bx-badge.ok{background:#e5f7f0;color:#1a7357}
   /* 第二步：文件页签与左右分栏（默认各占一半） */
-  #batchFlow .preview-file-toolbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #dce7ed;width:clamp(100px,var(--bx-file-pane-width,calc(50% - 14px)),100%)}
-  #batchFlow .preview-file-toolbar .fm-btn{height:30px;flex:0 0 auto}
+  #batchFlow .preview-file-toolbar{display:flex;align-items:center;gap:8px 14px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #dce7ed}
+  #batchFlow .preview-file-controls{display:flex;align-items:center;gap:8px;flex:0 1 clamp(100px,var(--bx-file-pane-width,calc(50% - 14px)),100%);min-width:0}
+  #batchFlow .preview-file-toolbar .fm-btn{height:30px;flex:0 0 auto;white-space:nowrap}
+  #batchFlow .bx-file-counts{display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:100%;color:#506c7d;font-size:12px}
+  #batchFlow .bx-file-counts span{white-space:nowrap}
+  #batchFlow .bx-file-counts b{margin-inline-start:3px;color:#234c64;font-variant-numeric:tabular-nums}
+  #batchFlow #bxParsingCount{color:#0876b8}
+  #batchFlow #bxFailedCount{color:#b3261e}
+  #batchFlow #bxParsedCount{color:#1a7357}
+  @media (max-width:620px){
+    #batchFlow .preview-file-toolbar{flex-wrap:wrap}
+    #batchFlow .preview-file-controls{flex-basis:100%}
+  }
   #batchFlow .preview-file-tabs{display:flex;flex:1;gap:6px;align-items:center;min-width:0;overflow:auto}
   #batchFlow .preview-file-tab{flex:0 0 auto}
   #batchFlow .preview-file-tab.failed{color:#b3261e;border-color:#efaaa9}
@@ -356,7 +367,18 @@
   <div class="final-modal">
     <section class="fp active" id="bx2" aria-label="导入预览">
       <div class="bx-editor" id="bxEditor">
-      <div class="preview-file-toolbar"><div class="preview-file-tabs" id="bxTabs" aria-label="源文件"></div><button class="fm-btn primary" id="bxImportFile" type="button" aria-haspopup="dialog">导入文件</button></div>
+      <div class="preview-file-toolbar">
+        <div class="preview-file-controls">
+          <div class="preview-file-tabs" id="bxTabs" aria-label="源文件"></div>
+          <button class="fm-btn primary" id="bxImportFile" type="button" aria-haspopup="dialog">导入文件</button>
+        </div>
+        <div class="bx-file-counts" role="status" aria-atomic="true">
+          <span>上传文件数 <b id="bxUploadedCount">0</b></span>
+          <span>解析中 <b id="bxParsingCount">0</b></span>
+          <span>解析失败 <b id="bxFailedCount">0</b></span>
+          <span>解析成功 <b id="bxParsedCount">0</b></span>
+        </div>
+      </div>
       <div class="preview-split" id="bxSplit">
         <section class="file-preview-pane">
           <div class="preview-pane-title"><span>文件预览 <small id="bxSrcName"></small></span><button class="bx-mini" id="bxFloat" type="button">全屏预览</button></div>
@@ -543,8 +565,8 @@
     { no: 'HCSEHC26081436', status: '已解锁', customer: '宁波远洋' },
     { no: 'HCSEHC26081437', status: '已提交', customer: '杭州炎沐' },
     { no: 'HCSEHC26092005', status: '已解锁', customer: '浙江美瑞嘉科技有限公司' },
+    ...SALE_ROWS.map(([no, , , status, , , , , , customer]) => ({ no, status, customer })),
   ];
-  const ORDER_NOS = ORDERS.map((o) => o.no);
   const PARTNERS = ['顺丰速运', '报销', '杭州炎沐', '宁波远洋', '苏州恒达', '浙江美瑞嘉科技有限公司'];
   // 收费项目带出默认税率和单位；月结快递费、礼品费是两种模板费用名称的固定取值
   const CHARGES = [
@@ -850,6 +872,7 @@
     $('#bxNext').textContent = S.busy === 'submit' ? '提交中…' : '提交费用';
     $('#bxNext').disabled = !!S.busy || !canSubmit();
     $('#bxImportFile').disabled = !!S.busy;
+    renderFileCounts();
     renderTabs();
     renderSource();
     renderRight();
@@ -894,6 +917,20 @@
     table.style.setProperty('--bx-check-width', widths[0] + 'px');
     table.style.setProperty('--bx-order-left', (widths[0] + widths[1]) + 'px');
     table.style.width = total; table.style.minWidth = total;
+  }
+
+  function renderFileCounts() {
+    let parsing = 0, failed = 0, parsed = 0;
+    for (const file of S.files) {
+      if (file.status === 'pending') parsing++;
+      else if (file.error) failed++;
+      else parsed++;
+    }
+    const counts = { bxUploadedCount: S.files.length, bxParsingCount: parsing, bxFailedCount: failed, bxParsedCount: parsed };
+    for (const [id, count] of Object.entries(counts)) {
+      const cell = $('#' + id);
+      if (cell.textContent !== String(count)) cell.textContent = count;
+    }
   }
 
   function renderTabs() {
@@ -1019,7 +1056,7 @@
     tr.innerHTML = `
       <td class="c-check"><input type="checkbox" class="row-check" aria-label="选择费用"${S.checked.has(r.rowId) ? ' checked' : ''}></td>
       <td class="c-status"><span class="bx-status-slot">${dot}</span></td>
-      <td class="c-order" data-field="order">${selectHtml('bx-order', ORDER_NOS, d.orderNo, false)}</td>
+      <td class="c-order" data-field="order"><input class="fee-input bx-order" type="text" aria-label="业务编号" autocomplete="off" spellcheck="false" value="${esc(d.orderNo)}"></td>
       <td>${selectHtml('bx-direction', INCOME_EXPENSE_OPTIONS, v.incomeExpense || INCOME_EXPENSE, false)}</td>
       <td data-field="charge">${selectHtml('bx-charge', CHARGE_NAMES, v.charge || v.chargeRaw, false)}</td>
       <td data-field="partner">${selectHtml('bx-partner', PARTNERS, v.partner, false)}</td>
@@ -1121,7 +1158,7 @@
     if (!S || S.busy) return;
     const r = rowOf(rowId); if (!r || r.written) return;
     const v = r.v; const val = el.value; const cls = el.classList;
-    if (cls.contains('bx-order')) { moveRow(r, val.trim().toUpperCase()); mergeDocs(); cleanupDocs(); S.sel = rowId; validate(); render(); return; }
+    if (cls.contains('bx-order')) { el.value = updateOrderNumber(r, val); return; }
     if (cls.contains('bx-direction') && INCOME_EXPENSE_OPTIONS.includes(val)) v.incomeExpense = val;
     else if (cls.contains('bx-partner')) { v.partner = val.trim(); }
     else if (cls.contains('bx-agent')) v.agent = val.trim();
@@ -1143,6 +1180,16 @@
     else return;
     S.sel = rowId;
     validate(); render();
+  }
+  // 保留手输编号，提交时统一校验对应单据。
+  function updateOrderNumber(row, value) {
+    const orderNo = value.trim().toUpperCase();
+    if (docOf(row.docId).orderNo !== orderNo) {
+      moveRow(row, orderNo);
+      mergeDocs();
+      cleanupDocs();
+    }
+    return orderNo;
   }
   // 修改业务编号后，费用行移到（或新建）对应单据
   function moveRow(r, orderNo) {
@@ -1282,7 +1329,15 @@
     editRow(tr.dataset.row, e.target);
   });
   // 输入中的长文本也即时扩展列宽，不重绘或改变尚未提交的编辑值。
-  $('#bxTable').addEventListener('input', (e) => { if (e.target.matches('.fee-input')) fitFeeColumns($('#bxTable')); });
+  $('#bxTable').addEventListener('input', (e) => {
+    const input = e.target;
+    if (!input.matches('.fee-input')) return;
+    if (input.matches('.bx-order') && S && !S.busy) {
+      const row = rowOf(input.closest('tr.bx-row').dataset.row);
+      if (row && !row.written) updateOrderNumber(row, input.value);
+    }
+    fitFeeColumns($('#bxTable'));
+  });
   // 点击费用行切换选中；选中异常行保持气泡，再次点击取消。编辑字段时隐藏气泡且不重绘。
   $('#bxTable').addEventListener('click', (e) => {
     const tr = e.target.closest('tr.bx-row'); if (!tr) return;
@@ -1489,7 +1544,7 @@
   // 费用导入直接打开预览页，已有页签时保留编辑中的费用。
   const AI_PAGE = 'ai-import';
   function openBatch() {
-    if (S) { showPage(AI_PAGE); return; }
+    if (S) { showPage(AI_PAGE); openUpload(); return; }
     const cur = document.querySelector('.lp-tab.active[data-page]');
     const from = cur && cur.dataset.page !== AI_PAGE ? cur.dataset.page : (S ? S.fromPage : 'sale');
     S = freshState(); S.fromPage = from;
@@ -1507,6 +1562,7 @@
     root.setAttribute('aria-hidden', 'false'); root.classList.add('show');
     showPage(AI_PAGE);
     render();
+    openUpload();
   }
   function closeBatch(destination = S?.fromPage || 'sale', { keepToast = false } = {}) {
     if (S && S.busy) return;
@@ -1526,6 +1582,7 @@
       for (const f of files) {
         await loadPreview(f);
         f.status = 'ready';
+        renderFileCounts();
         DEMO_FEES.forEach((sample) => createFeeRow(f, sample));
       }
       validateForImport();
@@ -1581,12 +1638,13 @@
   $('#bxNext').addEventListener('click', submit);
 
   /* ================= 文件上传浮窗 ================= */
-  $('#bxImportFile').addEventListener('click', () => {
+  function openUpload() {
     if (!S || S.busy) return;
     closeFeeFilter();
     $('#bxUploadMask').hidden = false;
     $('#bxPick').focus();
-  });
+  }
+  $('#bxImportFile').addEventListener('click', openUpload);
   function addPicked(list) {
     if (!S || S.busy) return;
     const picked = Array.from(list || []);
