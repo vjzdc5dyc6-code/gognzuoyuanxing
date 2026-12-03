@@ -222,11 +222,6 @@
   #batchFlow .bx-issue-bubble{position:fixed;z-index:160;box-sizing:border-box;width:max-content;max-width:min(420px,calc(100vw - 16px));padding:10px 14px;border:1px solid #efc8c8;border-radius:5px;background:#fff9f9;color:#8b2929;box-shadow:0 5px 20px #18394e24;font-size:12px;line-height:1.7;pointer-events:none;white-space:normal;overflow-wrap:anywhere;max-height:calc(100vh - 24px);overflow:auto}
   #batchFlow .bx-issue-bubble[hidden]{display:none}
   #batchFlow .bx-issue-bubble strong{display:block;margin-bottom:3px}
-  #batchFlow .bx-confirm-mask{z-index:180}
-  #batchFlow .bx-confirm{width:460px;max-width:calc(100vw - 48px);box-sizing:border-box;border-radius:6px;background:#fff;padding:22px 24px;box-shadow:0 18px 60px #0833504d;color:#315c75}
-  #batchFlow .bx-confirm strong{font-size:16px;color:#214e6f}
-  #batchFlow .bx-confirm p{font-size:14px;line-height:1.8;margin:16px 0 24px}
-  #batchFlow .bx-confirm-actions{display:flex;justify-content:flex-end;gap:10px}
 
   .bx-toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(8px);background:#244f6b;color:#fff;border-radius:4px;padding:9px 16px;box-shadow:0 8px 24px rgba(16,67,102,.2);opacity:0;pointer-events:none;transition:.2s;z-index:200;font-size:13px;display:flex;align-items:center;gap:14px;font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
   .bx-toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
@@ -438,20 +433,6 @@
   </div>
 
   <div class="bx-issue-bubble" id="bxIssueBubble" role="status" hidden></div>
-  <div class="bx-float-mask bx-confirm-mask" id="bxSubmitMask" hidden>
-    <div class="bx-confirm" role="alertdialog" aria-modal="true" aria-labelledby="bxSubmitTitle" aria-describedby="bxSubmitMessage" tabindex="-1">
-      <strong id="bxSubmitTitle">确认提交</strong>
-      <p id="bxSubmitMessage">本次导入文件异常明细尚未处理完毕，请确认是否提交。</p>
-      <div class="bx-confirm-actions"><button class="fm-btn" id="bxSubmitCancel" type="button">取消</button><button class="fm-btn primary" id="bxSubmitConfirm" type="button">提交</button></div>
-    </div>
-  </div>
-  <div class="bx-float-mask bx-confirm-mask" id="bxCompleteMask" hidden>
-    <div class="bx-confirm" role="alertdialog" aria-modal="true" aria-labelledby="bxCompleteTitle" aria-describedby="bxCompleteMessage">
-      <strong id="bxCompleteTitle">导入完成</strong>
-      <p id="bxCompleteMessage"></p>
-      <div class="bx-confirm-actions"><button class="fm-btn primary" id="bxCompleteConfirm" type="button">返回销售查询</button></div>
-    </div>
-  </div>
   <div class="bx-float-mask" id="bxPreviewMask" hidden>
     <div class="bx-float bx-float-full" role="dialog" aria-label="文件全屏预览">
       <div class="bx-float-head"><span>文件预览</span><span class="bx-file-switch" id="bxPreviewFiles"></span><small id="bxPreviewName"></small><button class="fm-close" type="button" data-close-float aria-label="关闭">×</button></div>
@@ -466,7 +447,7 @@
     </div>
   </div>
 </div>
-<div class="bx-toast" id="bxToast"></div></section>
+<div class="bx-toast" id="bxToast" role="status" aria-atomic="true"></div></section>
   </main>
 </div>
 
@@ -658,7 +639,7 @@
       id: 'B' + Date.now().toString(36).toUpperCase(), files: [], idx: { file: {}, doc: {}, row: {} },
       seq: { f: 0, d: 0, r: 0, i: 0 }, activeFile: 0, fromPage: 'sale',
       sel: null, checked: new Set(), filters: {}, statusPriority: '', statusSortThrough: 0,
-      previewUrls: new Set(), issues: [], sum: null, busy: false, confirmingSubmit: false,
+      previewUrls: new Set(), issues: [], sum: null, busy: false,
     };
   }
   // 每个文件各自一份对方账单号（互相隔离），由用户分别填写
@@ -807,7 +788,7 @@
     S.issues = S.files.flatMap((f) => f.docs.flatMap((d) => d.issues.concat(...liveRows(d).map((r) => r.issues))));
     const blocks = S.issues.filter(issueInScope).length;
 
-    // 仅汇总费用校验状态；目标单据是否可录入留到用户异常确认后的第三阶段判断。
+    // 汇总待导入费用的状态与已写入数量。
     let total = 0, ok = 0, bad = 0, cny = 0, written = 0;
     for (const id in S.idx.row) if (S.idx.row[id].written) written++;
     for (const f of S.files) {
@@ -820,7 +801,7 @@
     }
     S.sum = { blocks, total, ok, bad, cny, written };
   }
-  // 第三阶段：异常确认通过后，才判断目标单据是否可录入。
+  // 校验完成后，只写入所有待导入费用均通过的单据。
   const importDocsOf = () => S.files.filter(fileReady).flatMap((f) => f.docs)
     .filter((d) => d.order && !NON_EDITABLE.includes(d.order.status) && !d.issues.length && liveRows(d).length && liveRows(d).every((r) => r.clean));
   // 同一文件内业务编号相同的费用行必须归入同一个单据
@@ -867,8 +848,8 @@
     hideIssueBubble();
     if (!activeFile()) S.activeFile = S.files.length ? 0 : -1;
     $('#bxNext').textContent = S.busy === 'submit' ? '提交中…' : '提交费用';
-    $('#bxNext').disabled = !!S.busy || S.confirmingSubmit || !canSubmit();
-    $('#bxImportFile').disabled = !!S.busy || S.confirmingSubmit;
+    $('#bxNext').disabled = !!S.busy || !canSubmit();
+    $('#bxImportFile').disabled = !!S.busy;
     renderTabs();
     renderSource();
     renderRight();
@@ -927,7 +908,7 @@
       b.title = f.name;
       b.setAttribute('aria-label', f.name);
       b.setAttribute('aria-pressed', String(i === S.activeFile));
-      b.disabled = !!S.busy || S.confirmingSubmit;
+      b.disabled = !!S.busy;
       b.addEventListener('click', () => {
         if (S.activeFile === i) return;
         S.activeFile = i; S.sel = null;
@@ -1012,18 +993,18 @@
       const empty = rows.length ? '没有匹配的费用' : S.busy === 'parse' ? '正在识别文件…' : S.files.length || S.sum?.written ? '暂无待导入费用' : '请先导入文件';
       body.innerHTML = `<tr><td colspan="${COLSPAN}" class="bx-empty"><div>${empty}</div></td></tr>`;
     }
-    $('#bxAll').disabled = !!S.busy || S.confirmingSubmit || !body.querySelector('.row-check:not(:disabled)');
+    $('#bxAll').disabled = !!S.busy || !body.querySelector('.row-check:not(:disabled)');
     const sort = $('#bxStatusSort');
     sort.dataset.priority = priority;
     sort.closest('th').setAttribute('aria-sort', priority ? 'other' : 'none');
     sort.title = { bad: '当前异常费用优先，点击切换为正常费用优先', ok: '当前正常费用优先，点击切换为异常费用优先' }[priority] || '排序费用状态，点击异常费用优先';
     sort.setAttribute('aria-label', sort.title);
-    sort.disabled = !!S.busy || S.confirmingSubmit || !rows.length;
+    sort.disabled = !!S.busy || !rows.length;
     for (const btn of $$('.bx-filter-icon')) {
       const active = !!S.filters[btn.dataset.filter];
       btn.classList.toggle('filtered', active);
       btn.title = active ? `${btn.getAttribute('aria-label')}（已筛选）` : btn.getAttribute('aria-label');
-      btn.disabled = !!S.busy || S.confirmingSubmit;
+      btn.disabled = !!S.busy;
     }
     syncRowChecks();
     fitFeeColumns($('#bxTable'));
@@ -1057,7 +1038,7 @@
       <td>${selectHtml('bx-ptax', YES_NO, v.priceTaxIncl, false)}</td>
       <td>${selectHtml('bx-dom', DOMESTIC, v.domForeign, false)}</td>
       <td><input class="fee-input bx-remark" aria-label="备注" title="${esc(v.remark || '')}" value="${esc(v.remark || '')}"></td>`;
-    if (S.busy || S.confirmingSubmit) tr.querySelectorAll('input, select').forEach((control) => { control.disabled = true; });
+    if (S.busy) tr.querySelectorAll('input, select').forEach((control) => { control.disabled = true; });
     markIssueCells(tr, r, true);
     return tr;
   }
@@ -1137,7 +1118,7 @@
 
   // 编辑费用行：金额字段互相联动（正反算见 recalc）
   function editRow(rowId, el) {
-    if (!S || S.busy || S.confirmingSubmit) return;
+    if (!S || S.busy) return;
     const r = rowOf(rowId); if (!r || r.written) return;
     const v = r.v; const val = el.value; const cls = el.classList;
     if (cls.contains('bx-order')) { moveRow(r, val.trim().toUpperCase()); mergeDocs(); cleanupDocs(); S.sel = rowId; validate(); render(); return; }
@@ -1177,7 +1158,7 @@
   }
   // 新增费用归属当前文件，在全部费用明细的底部显示。
   function addFeeRow() {
-    if (!S || S.busy || S.confirmingSubmit) return;
+    if (!S || S.busy) return;
     const f = activeFile();
     if (!f || !fileReady(f)) return;
     if (addedRowsCount() >= MAX_ADDED_ROWS) { toast('本次导入最多新增10行费用'); return; }
@@ -1189,7 +1170,7 @@
   }
   // 删除后文件无费用时移除；撤销会检查新增行上限。
   function deleteRows(ids) {
-    if (!S || S.busy || S.confirmingSubmit) return;
+    if (!S || S.busy) return;
     let n = 0;
     for (const id of ids) { const r = rowOf(id); if (!r || r.deleted || r.written) continue; r.deleted = true; S.checked.delete(id); n++; }
     if (!n) return;
@@ -1197,7 +1178,7 @@
     const removed = removeEmptyFiles();
     validate(); render();
     toast(`已删除 ${n} 条费用` + (removed.length ? `，${removed.map((x) => x.f.name).join('、')}已移除` : ''), { label: '撤销', fn: () => {
-      if (!S || S.busy || S.confirmingSubmit) return;
+      if (!S || S.busy) return;
       const restoreAdded = ids.map(rowOf).filter((r) => r && r.deleted && r.manualAdded).length;
       if (addedRowsCount() + restoreAdded > MAX_ADDED_ROWS) { toast('本次导入最多新增10行费用，请先删除多余新增行后再撤销'); return; }
       for (const id of ids) { const r = rowOf(id); if (r) r.deleted = false; }
@@ -1222,8 +1203,7 @@
 
   // 关闭全部浮窗；明细全屏关闭时把明细栏放回左右分栏
   function closeFloats() {
-    hideIssueBubble(); closeFeeFilter(); $('#bxSubmitMask').hidden = true; $('#bxCompleteMask').hidden = true;
-    if (S) S.confirmingSubmit = false;
+    hideIssueBubble(); closeFeeFilter();
     for (const id of ['bxDetailMask', 'bxPreviewMask', 'bxUploadMask']) $('#' + id).hidden = true;
     restoreDetailPane();
   }
@@ -1272,7 +1252,7 @@
   // 成本导入明细全屏：把右侧明细栏（操作按钮、可编辑的费用表）整体移入浮窗，可直接编辑。明细始终包含所有文件
   function openDetailFull() {
     hideIssueBubble();
-    if (!S || S.busy || S.confirmingSubmit) return;
+    if (!S || S.busy) return;
     closeFeeFilter();
     const pane = $('#bxSplit .import-preview-pane');
     if (pane) { pane.classList.add('bx-detail-pane'); $('#bxDetailHost').appendChild(pane); }
@@ -1284,8 +1264,8 @@
   /* ================= 事件绑定 ================= */
   function syncActionButtons() {
     // 勾选费用行后只能删除（批量编辑已删除）
-    $('#bxDel').disabled = S.busy || S.confirmingSubmit || !checkedRows().length;
-    $('#bxAdd').disabled = S.busy || S.confirmingSubmit || !fileReady(activeFile()) || addedRowsCount() >= MAX_ADDED_ROWS;
+    $('#bxDel').disabled = S.busy || !checkedRows().length;
+    $('#bxAdd').disabled = S.busy || !fileReady(activeFile()) || addedRowsCount() >= MAX_ADDED_ROWS;
   }
   function syncRowChecks() {
     const rows = $$('#bxBody tr.bx-row').filter((tr) => tr.querySelector('.row-check:not(:disabled)')); const all = $('#bxAll');
@@ -1317,14 +1297,6 @@
   });
   document.addEventListener('keydown', (e) => {
     if (!S) return;
-    if (!$('#bxCompleteMask').hidden && (e.key === 'Tab' || e.key === 'Escape')) {
-      e.preventDefault(); $('#bxCompleteConfirm').focus(); return;
-    }
-    if (!$('#bxSubmitMask').hidden) {
-      if (e.key === 'Escape') { e.preventDefault(); cancelSubmit(); }
-      if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('#bxSubmitCancel') ? $('#bxSubmitConfirm') : $('#bxSubmitCancel')).focus(); }
-      return;
-    }
     if (!$('#bxUploadMask').hidden && e.key === 'Tab') {
       e.preventDefault();
       const close = $('#bxUploadMask [data-close-float]');
@@ -1348,12 +1320,6 @@
     renderRight();
     $('#bxScroll').scrollTop = 0;
   });
-  $('#bxCompleteConfirm').addEventListener('click', () => {
-    closeBatch('sale');
-    document.querySelector('[data-ai-import]').focus();
-  });
-  $('#bxSubmitCancel').addEventListener('click', cancelSubmit);
-  $('#bxSubmitConfirm').addEventListener('click', () => { if (S && S.confirmingSubmit && !$('#bxSubmitMask').hidden) submit(true); });
   $('#bxFloat').addEventListener('click', () => { const f = activeFile(); if (f) openPreview(f.fileId); });
   root.addEventListener('mouseover', (e) => {
     const dot = e.target.closest('[data-issue-row]'); if (dot) showIssueBubble(dot.dataset.issueRow, dot, false);
@@ -1443,7 +1409,7 @@
   }
   $('#bxTable').addEventListener('click', (e) => {
     const button = e.target.closest('.bx-filter-icon');
-    if (!button || !S || S.busy || S.confirmingSubmit) return;
+    if (!button || !S || S.busy) return;
     if (filterButton === button) { closeFeeFilter(true); return; }
     closeFeeFilter();
     filterButton = button;
@@ -1542,13 +1508,13 @@
     showPage(AI_PAGE);
     render();
   }
-  function closeBatch(destination = S?.fromPage || 'sale') {
+  function closeBatch(destination = S?.fromPage || 'sale', { keepToast = false } = {}) {
     if (S && S.busy) return;
     if (S) for (const url of S.previewUrls) URL.revokeObjectURL(url);
     closeFloats();
     root.classList.remove('show'); root.setAttribute('aria-hidden', 'true');
     S = null;
-    hideToast();
+    if (!keepToast) hideToast();
     const tab = document.querySelector('.lp-tab[data-page="' + AI_PAGE + '"]');
     if (!tab) return;
     tab.remove();
@@ -1572,63 +1538,57 @@
   }
 
   const canSubmit = () => pendingRows().length > 0 || !!S.sum?.written;
-  function showCompletion() {
+  // 每次提交重新校验，成功项写入后退出待导入明细。
+  async function submit() {
+    if (!S || S.busy || !canSubmit()) return;
     closeFloats();
     hideToast();
-    const count = S.sum.written;
-    $('#bxCompleteMessage').textContent = `本次已导入 ${count} 条费用。点击「返回销售查询」结束本次导入。`;
-    $('#bxCompleteMask').hidden = false;
-    $('#bxCompleteConfirm').focus();
-  }
-  // 每次提交都重新校验，写入成功的费用退出待导入明细。
-  async function submit(confirmed = false) {
-    if (!S || S.busy || S.confirmingSubmit !== confirmed || !canSubmit() || !$('#bxCompleteMask').hidden) return;
-    if (!pendingRows().length) { showCompletion(); return; }
-    validateForImport();
-    if (!confirmed && pendingRows().some((r) => r.status === 'bad')) {
-      hideToast(); S.confirmingSubmit = true; render();
-      $('#bxSubmitMask').hidden = false; $('#bxSubmitCancel').focus(); return;
-    }
-    closeFloats();
-    S.busy = 'submit'; render();
-    let written = 0;
+    S.busy = 'submit';
     try {
-      await sleep(1000);
       validateForImport();
-      const now = new Date();
-      const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-      for (const d of importDocsOf()) {
-        for (const r of liveRows(d)) {
-          r.creator = CURRENT_USER; r.createTime = stamp; r.written = true;
-          written++;
+      render();
+      let written = 0;
+      if (pendingRows().length) {
+        await sleep(1000);
+        const now = new Date();
+        const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        for (const d of importDocsOf()) {
+          for (const r of liveRows(d)) {
+            r.creator = CURRENT_USER; r.createTime = stamp; r.written = true;
+            written++;
+          }
         }
+        S.sel = null; S.checked.clear();
+        validate();
       }
-      S.sel = null; S.checked.clear();
-      validate();
-      if (!pendingRows().some(rowMatches)) S.filters = {};
+      const remaining = pendingRows();
+      if (!remaining.some(rowMatches)) S.filters = {};
+      if (remaining.length) {
+        toast(`已导入 ${written} 条费用，剩余 ${remaining.length} 条异常费用，可修改后再次提交`);
+        return;
+      }
+      render();
+      const total = S.sum.written;
+      toast(written && written !== total ? `本次提交已导入 ${written} 条费用，本批累计导入 ${total} 条` : `已导入 ${total} 条费用`);
+      await sleep(1000);
+      S.busy = false;
+      closeBatch('sale', { keepToast: true });
+      document.querySelector('[data-ai-import]').focus();
     } finally {
-      S.busy = false; render();
+      if (S) { S.busy = false; render(); }
     }
-    const remaining = pendingRows().length;
-    if (!remaining) showCompletion();
-    else if (written) toast(`已导入 ${written} 条，剩余 ${remaining} 条可修改后再次提交`);
-    else toast(`尚有 ${remaining} 条异常费用，请修改后再次提交`);
   }
-  function cancelSubmit() {
-    if (!S || S.busy) return;
-    $('#bxSubmitMask').hidden = true; S.confirmingSubmit = false; render(); $('#bxNext').focus();
-  }
-  $('#bxNext').addEventListener('click', () => submit());
+  $('#bxNext').addEventListener('click', submit);
 
   /* ================= 文件上传浮窗 ================= */
   $('#bxImportFile').addEventListener('click', () => {
-    if (!S || S.busy || S.confirmingSubmit) return;
+    if (!S || S.busy) return;
     closeFeeFilter();
     $('#bxUploadMask').hidden = false;
     $('#bxPick').focus();
   });
   function addPicked(list) {
-    if (!S || S.busy || S.confirmingSubmit) return;
+    if (!S || S.busy) return;
     const picked = Array.from(list || []);
     if (!picked.length) return;
     const files = picked.filter((file) => /\.(xlsx|pdf|jpe?g|png)$/i.test(file.name));
